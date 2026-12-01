@@ -15,8 +15,8 @@ export const supabaseConfig = () => {
 export const FILE_BUCKET = 'portal-files';
 
 export const RETENTION_MONTHS = 5;
-export const FILE_TYPES = ['DGD', 'Report', 'Invoice', 'Photo', 'Other'];
-export const CLIENT_FILE_TYPES = ['DGD', 'Photo', 'Other'];
+export const FILE_TYPES = ['DGD', 'SDS', 'UN383', 'Report', 'Invoice', 'Photo', 'Other'];
+export const CLIENT_FILE_TYPES = ['DGD', 'SDS', 'UN383', 'Photo', 'Other'];
 export const SERVICES = ['class', 'dgd', 'pack', 'insp', 'emerg', 'consult', 'temp', 'dry'];
 export const DB_VERSION = 2;
 export const MAX_FILE_BYTES = 3 * 1024 * 1024; // uploads travel as base64 JSON and must stay under Vercel's 4.5 MB body limit

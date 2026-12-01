@@ -79,9 +79,12 @@
 
   if (reduce) { TRIPS.forEach(function (t) { drawRoute(t, false); }); caption(TRIPS[0]); stepsTo(4); return; }
 
-  var i = 0, live = [], timer = null, running = false, stepT = [];
+  /* One pass through the trips, then it rests on the last one: the headline should not compete with a map that never stops.
+     Hovering or focusing the map pauses it. */
+  var i = 0, live = [], timer = null, running = false, stepT = [], finished = false, held = false;
   function next() {
-    var t = TRIPS[i++ % TRIPS.length];
+    if (i >= TRIPS.length) { finished = true; running = false; stepsTo(4); return; }
+    var t = TRIPS[i++];
     /* Bars clear, then light up one after another, each a short beat after the last. */
     caption(t); stepsTo(0); stepT.forEach(clearTimeout);
     stepT = [1, 2, 3, 4].map(function (n) { return setTimeout(function () { stepsTo(n); }, 250 + 520 * n); });
@@ -90,11 +93,16 @@
     live.forEach(function (x, k) { x.style.opacity = String(.35 + .65 * (k + 1) / live.length); });
     timer = setTimeout(next, 3800);
   }
-  function start() { if (running) return; running = true; next(); }
+  function start() { if (running || finished || held) return; running = true; next(); }
   function stop() { running = false; clearTimeout(timer); stepT.forEach(clearTimeout); }
   /* Only animate while the map is on screen and the tab is visible. */
   var onScreen = true;
   if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { onScreen = es[0].isIntersecting; if (onScreen && !document.hidden) start(); else stop(); }).observe(root);
   document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else if (onScreen) start(); });
+  var card = root.closest('.hero-card') || root;
+  function hold() { held = true; if (running) { stop(); stepsTo(4); } }
+  function release() { held = false; if (onScreen && !document.hidden) start(); }
+  card.addEventListener('mouseenter', hold); card.addEventListener('mouseleave', release);
+  card.addEventListener('focusin', hold); card.addEventListener('focusout', release);
   start();
 })();

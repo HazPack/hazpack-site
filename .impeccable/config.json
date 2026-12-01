@@ -1,0 +1,197 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "assets/styles.css"
+        ],
+        "createdAt": "2026-12-01T07:31:04.131Z",
+        "reason": "Left-edge tab is a documented brand form in DESIGN.md Shapes (chips, value callouts, notes, alerts, rail active bar), recorded from the incumbent site; DESIGN.md approved by the owner 2026-11-30"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "portal/ideas.css"
+        ],
+        "createdAt": "2026-12-01T07:31:04.146Z",
+        "reason": "Left-edge tab is a documented brand form in DESIGN.md Shapes (chips, value callouts, notes, alerts, rail active bar), recorded from the incumbent site; DESIGN.md approved by the owner 2026-11-30"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "portal/portal.css"
+        ],
+        "createdAt": "2026-12-01T07:31:04.162Z",
+        "reason": "Left-edge tab is a documented brand form in DESIGN.md Shapes (chips, value callouts, notes, alerts, rail active bar), recorded from the incumbent site; DESIGN.md approved by the owner 2026-11-30"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "portal/polish.css"
+        ],
+        "createdAt": "2026-12-01T07:37:30.145Z",
+        "reason": "Left-edge tab is a documented brand form in DESIGN.md Shapes (here: the quoted client reply in the correction panel), pre-existing; DESIGN.md approved by the owner 2026-11-30"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "quote.html"
+        ],
+        "createdAt": "2026-12-01T07:41:56.107Z",
+        "reason": "Left-edge tab is a documented brand form in DESIGN.md Shapes (here: the form error summary), pre-existing; DESIGN.md approved by the owner 2026-11-30"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-01T07:46:14.386Z",
+        "reason": "Left-edge tab is a documented brand form in DESIGN.md Shapes (industry chips, reused from who-we-serve.html); DESIGN.md approved by the owner 2026-11-30"
+      },
+      {
+        "rule": "repeating-stripes-gradient",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-01T07:46:32.090Z",
+        "reason": "Documented brand element in DESIGN.md (approved by the owner 2026-11-30), pre-existing on the home page"
+      },
+      {
+        "rule": "shape-assembled-illustration",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-01T07:46:32.110Z",
+        "reason": "Documented brand element in DESIGN.md (approved by the owner 2026-11-30), pre-existing on the home page"
+      },
+      {
+        "rule": "icon-tile-stack",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-01T07:46:32.128Z",
+        "reason": "Documented brand element in DESIGN.md (approved by the owner 2026-11-30), pre-existing on the home page"
+      },
+      {
+        "rule": "kicker-above-heading",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-01T07:46:32.146Z",
+        "reason": "Documented brand element in DESIGN.md (approved by the owner 2026-11-30), pre-existing on the home page"
+      },
+      {
+        "rule": "hero-eyebrow-chip",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-01T07:46:32.161Z",
+        "reason": "Documented brand element in DESIGN.md (approved by the owner 2026-11-30), pre-existing on the home page"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-01T07:46:32.173Z",
+        "reason": "False positive: full-bleed section backgrounds; content is inset by the .wrap container (min 20px gutter), checked at 375px and 1440px"
+      },
+      {
+        "rule": "icon-tile-stack",
+        "value": "*",
+        "files": [
+          "services.html"
+        ],
+        "createdAt": "2026-12-01T07:48:28.889Z",
+        "reason": "Documented brand element in DESIGN.md (approved by the owner 2026-11-30), pre-existing on the Services page"
+      },
+      {
+        "rule": "kicker-above-heading",
+        "value": "*",
+        "files": [
+          "services.html"
+        ],
+        "createdAt": "2026-12-01T07:48:28.907Z",
+        "reason": "Documented brand element in DESIGN.md (approved by the owner 2026-11-30), pre-existing on the Services page"
+      },
+      {
+        "rule": "shape-assembled-illustration",
+        "value": "*",
+        "files": [
+          "services.html"
+        ],
+        "createdAt": "2026-12-01T07:48:28.923Z",
+        "reason": "Documented brand element in DESIGN.md (approved by the owner 2026-11-30), pre-existing on the Services page"
+      },
+      {
+        "rule": "repeating-stripes-gradient",
+        "value": "*",
+        "files": [
+          "services.html"
+        ],
+        "createdAt": "2026-12-01T07:48:28.938Z",
+        "reason": "Documented brand element in DESIGN.md (approved by the owner 2026-11-30), pre-existing on the Services page"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "services.html"
+        ],
+        "createdAt": "2026-12-01T07:48:28.952Z",
+        "reason": "False positive: full-bleed section backgrounds; content is inset by the .wrap container (min 20px gutter)"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "who-we-serve.html"
+        ],
+        "createdAt": "2026-12-01T07:52:00.044Z",
+        "reason": "Documented brand element in DESIGN.md (approved by the owner 2026-11-30), pre-existing on the Who We Serve page"
+      },
+      {
+        "rule": "kicker-above-heading",
+        "value": "*",
+        "files": [
+          "who-we-serve.html"
+        ],
+        "createdAt": "2026-12-01T07:52:00.057Z",
+        "reason": "Documented brand element in DESIGN.md (approved by the owner 2026-11-30), pre-existing on the Who We Serve page"
+      },
+      {
+        "rule": "repeating-stripes-gradient",
+        "value": "*",
+        "files": [
+          "who-we-serve.html"
+        ],
+        "createdAt": "2026-12-01T07:52:00.070Z",
+        "reason": "Documented brand element in DESIGN.md (approved by the owner 2026-11-30), pre-existing on the Who We Serve page"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "who-we-serve.html"
+        ],
+        "createdAt": "2026-12-01T07:52:00.083Z",
+        "reason": "False positive: full-bleed section backgrounds; content is inset by the .wrap container (min 20px gutter)"
+      }
+    ]
+  }
+}

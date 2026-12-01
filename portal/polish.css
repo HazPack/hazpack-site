@@ -7,7 +7,7 @@
 .kbtn kbd, .kbox kbd { font: 600 11px var(--font-sans); padding: 2px 6px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; background: var(--bg); color: var(--muted); }
 .topbar .kbtn + .btn, .topbar .kbtn + .ihb { margin-left: 0; }
 .kveil { position: fixed; inset: 0; z-index: 80; background: rgba(8, 15, 27, .42); backdrop-filter: blur(2px); display: grid; justify-items: center; align-items: start; padding: 12vh 16px 16px; animation: kFade .14s ease-out; }
-.kbox { width: min(620px, 100%); background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius-xl); box-shadow: 0 24px 60px rgba(8, 15, 27, .35), 0 2px 6px rgba(8, 15, 27, .12); overflow: hidden; animation: kPop .18s cubic-bezier(.2, .9, .3, 1.2); }
+.kbox { width: min(620px, 100%); background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius-xl); box-shadow: 0 24px 60px rgba(8, 15, 27, .35), 0 2px 6px rgba(8, 15, 27, .12); overflow: hidden; animation: kPop .18s cubic-bezier(.22, 1, .36, 1); }
 .kin { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
 .kin svg { width: 19px; height: 19px; flex: none; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
 .kin input { flex: 1; border: 0; background: transparent; padding: 4px 0; font-size: 16.5px; outline: none; width: auto; }
@@ -51,7 +51,7 @@
 #toasts::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 0; }
 #toasts.open::before { height: 260px; }
 .tst { --i: 0; --y: 0px; --dx: 0px; position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 14px; border-radius: 12px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 10px 28px rgba(8, 15, 27, .16), 0 1px 3px rgba(8, 15, 27, .08); font-size: 14px; line-height: 1.35; touch-action: pan-y; user-select: none;
-  transform: translate(var(--dx), calc(var(--i) * -12px)) scale(calc(1 - var(--i) * .05)); opacity: 0; transition: transform .35s cubic-bezier(.21, 1.02, .73, 1), opacity .3s; z-index: calc(10 - var(--i)); }
+  transform: translate(var(--dx), calc(var(--i) * -12px)) scale(calc(1 - var(--i) * .05)); opacity: 0; transition: transform .35s cubic-bezier(.22, 1, .36, 1), opacity .3s; z-index: calc(10 - var(--i)); }
 .tst.in { opacity: 1; }
 .tst:not(.in) { transform: translateY(110%); }
 .tst.hidden3 { opacity: 0; pointer-events: none; }
@@ -152,7 +152,7 @@ label.f.dz:focus-within { outline: 2px solid var(--accent); outline-offset: 2px;
 
 /* ---- 21st.dev trial 5: Number Flow look for the rolling numbers above: digits fade at the top and bottom edge and settle with a small overshoot ---- */
 .nr-d { -webkit-mask-image: linear-gradient(transparent, #000 .16em, #000 calc(100% - .16em), transparent); mask-image: linear-gradient(transparent, #000 .16em, #000 calc(100% - .16em), transparent); }
-.nr-d.go > span { transition-duration: .8s; transition-timing-function: cubic-bezier(.34, 1.36, .64, 1); }
+.nr-d.go > span { transition-duration: .8s; transition-timing-function: cubic-bezier(.22, 1, .36, 1); }
 
 /* Corner frame (21st.dev pick 17): crop-mark brackets on the dashboard stat cards, drawn with background layers */
 .stat.cf { --cf-c: var(--accent); --cf-s: 12px; --cf-w: 2px; border-radius: 4px;
@@ -267,3 +267,65 @@ label.f.dz:focus-within { outline: 2px solid var(--accent); outline-offset: 2px;
 @media (min-width: 641px) and (max-width: 960px) {
   .bill-t th:nth-last-child(2), .bill-t td:nth-last-child(2), .bill-t th:nth-last-child(3), .bill-t td:nth-last-child(3) { display: none; }
 }
+
+/* ---- Needs your attention: one line and one action per item (critique 2026-11-30) ---- */
+.attn-card { border-color: color-mix(in srgb, var(--bad) 40%, var(--line)); }
+.attn-card.calm { border-color: var(--line); }
+.attn-card > h2 { display: flex; align-items: center; gap: 8px; }
+.attn-card > h2 .cnt { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 7px; border-radius: var(--radius-pill); background: var(--bad-soft); color: var(--bad); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.attn-card .list { margin-top: 8px; }
+.attn-card .t b .pill { margin-left: 6px; vertical-align: 1px; }
+.attn-card .acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; flex: 0 0 auto; }
+@media (max-width: 760px) {
+  .attn-card .list li { flex-wrap: wrap; }
+  .attn-card .acts { justify-content: flex-start; width: 100%; }
+}
+
+/* ---- How to pay ---- */
+.payinfo { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px 28px; font-size: 14px; }
+.payinfo h3 { font-size: 14.5px; margin: 0 0 6px; }
+.payinfo p { margin: 0 0 8px; }
+.payinfo a { color: var(--accent); font-weight: 600; text-underline-offset: 2px; }
+.pi-terms { width: 100%; border-collapse: collapse; margin: 0 0 8px; }
+.pi-terms th, .pi-terms td { text-align: left; padding: 7px 0; border-bottom: 1px solid var(--line); font-weight: 500; background: none; color: var(--ink); font-size: 14px; text-transform: none; letter-spacing: 0; white-space: normal; }
+.pi-terms td { text-align: right; font-weight: 600; white-space: nowrap; padding-left: 12px; }
+.pay-sum { margin: 2px 0 16px; }
+.pay-sum .pill { margin: 0 4px 0 6px; vertical-align: 1px; }
+.late-note { display: block; margin-top: 3px; font-size: 12px; color: var(--warn); }
+@media (max-width: 640px) { .payinfo { grid-template-columns: 1fr; } }
+
+/* Job page: the client's action sits above the route map (critique 2026-11-30) */
+.job-act { padding-bottom: 16px; }
+
+/* Correction send: say what is missing next to the button; not-ready Send stays focusable (critique re-run 2026-12-01) */
+.fx-need { flex: 1 1 220px; min-width: 0; font-size: 13px; color: var(--muted); }
+.fx-need:empty { display: none; }
+.fx-need.err { color: var(--bad); font-weight: 600; }
+.btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+.btn[aria-disabled="true"]:hover { background: var(--orange); }
+
+/* Phone: a close button on the job sheet, a one-row header, a title bar that scrolls away, tabs that fit (critique re-run 2026-12-01) */
+.sh-head { flex: none; display: flex; padding: 0 12px 6px; }
+.sh-close { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px 0 10px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--panel); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+.sh-close span { font-size: 22px; line-height: 1; margin-top: -2px; }
+.sh-close:hover { background: var(--rail-hover); }
+@media (max-width: 800px) {
+  .rail2, .rail2.min { flex-wrap: nowrap; gap: 8px; padding: 8px 16px; }
+  .rail2 .foot { margin-left: auto; flex: none; }
+  .rail2 .me { padding: 3px 3px 3px 6px; gap: 4px; }
+  .rail2 .me .t { display: none; }
+  .rail2 .me .linkbtn { min-height: 40px; padding: 0 10px; font-size: 14px !important; }
+  .topbar { position: static; }
+  .tabs { padding: 0 4px; gap: 0; }
+  .tabs button { padding: 12px 8px; font-size: 13.5px; }
+}
+
+/* Correction: numbered steps above the table; upload is a secondary link (critique re-run 2026-12-01) */
+.fx-steps { margin: 0; padding: 12px 14px 12px 34px; display: grid; gap: 5px; font-size: 13.5px; line-height: 1.45; color: var(--ink); border-bottom: 1px solid var(--line); }
+.fx-steps li::marker { color: var(--accent); font-weight: 700; }
+.fx-up { font-size: 13px; }
+
+/* HazPack's own job number, under the client's reference */
+.hp-no { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.hp-no .mono { font-size: 12px; }
+.ws-head .hp-no { margin: 0 4px 0 0; align-self: center; }

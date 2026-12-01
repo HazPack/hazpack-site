@@ -425,7 +425,7 @@ const STAFF_ACTIONS = {
     const slug = normSlug(b.slug || name);
     if (!name || !slug) return fail('Enter a company name.');
     if (!validPassword(b.password)) return fail('The password must be at least 10 characters.');
-    if (db.orgs.some((o) => o.id === slug)) return fail('That company ID is already used.');
+    if (db.orgs.some((o) => o.id === slug)) return fail('That organization ID is already used.');
     const admin = b.adminName ? clean(b.adminName, 40) : '';
     const org = { id: slug, name, createdAt: nowIso(), passwordHash: hashSecret(b.password), accountsEmail: '', rates: {}, reps: [], jobs: [], files: [], notifs: [], rev: 1 };
     if (admin) {

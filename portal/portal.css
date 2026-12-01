@@ -5,7 +5,7 @@
   --orange:#F37A21; --orange-dark:#d9650f; --orange-ink:#b5530a; --on-orange:#0f2139; --orange-soft:#fdeede;
   --success:#17794a; --success-soft:#e0f3e8; --warning:#a15c00; --warning-soft:#fff0d1;
   --danger:#b3341d; --danger-soft:#fbe3de; --info:#24609e; --info-soft:#e1edf9;
-  --rail-bg:#ffffff; --rail-ink:var(--ink); --rail-muted:var(--muted); --rail-line:var(--line); --rail-hover:#eef2f8;
+  --field-line:#7d8ca3; --rail-bg:#ffffff; --rail-ink:var(--ink); --rail-muted:var(--muted); --rail-line:var(--line); --rail-hover:#eef2f8;
   --map-bg:#0c1829; --map-dot:rgba(168,190,222,.55); --map-ink:#e8eef8; --map-chip:rgba(12,24,41,.82); --map-chip-line:rgba(255,255,255,.16);
   --radius-sm:8px; --radius-md:10px; --radius-lg:14px; --radius-xl:18px; --radius-pill:999px;
   --font-sans:"Archivo", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -14,11 +14,12 @@
   --bg:var(--page); --accent:var(--orange-ink); --accent-soft:var(--orange-soft);
   --ok:var(--success); --ok-soft:var(--success-soft); --warn:var(--warning); --warn-soft:var(--warning-soft); --bad:var(--danger); --bad-soft:var(--danger-soft);
 }
-:root {
+/* Dark theme: the default (data-theme="dark" on <html>). Remove or change the attribute to get the light theme above; a client-facing switch can set it. */
+:root[data-theme="dark"] {
   --page:#0c1422; --panel:#131e31; --line:#26354d; --ink:#e6ecf5; --muted:#9aa9bf; --navy-text:#7f9cc4; --on-navy-muted:#a9b8cf;
   --orange-ink:#f3883a; --on-orange:#0c1422; --orange-soft:#3a2413;
   --success:#55c58a; --success-soft:#12301f; --warning:#f0b24f; --warning-soft:#3a2a0c; --danger:#f2806b; --danger-soft:#3d1a14; --info:#7db4ee; --info-soft:#14283f;
-  --rail-bg:#0f1a2c; --rail-hover:#1a2840; --map-bg:#091220; color-scheme: dark;
+  --field-line:#5f7396; --rail-bg:#0f1a2c; --rail-hover:#1a2840; --map-bg:#091220; color-scheme: dark;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font-sans); }
@@ -40,9 +41,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .btn[disabled] { opacity: .55; cursor: default; }
 label.f { display: grid; gap: 5px; font-size: 13px; font-weight: 600; }
 input[type=text], input[type=email], input[type=password], input[type=search], select, textarea {
-  font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); min-width: 0; width: 100%;
+  font: inherit; padding: 10px 12px; border: 1px solid var(--field-line); border-radius: 8px; background: var(--bg); color: var(--ink); min-width: 0; width: 100%;
 }
-input[type=file] { font: inherit; width: 100%; padding: 8px; border: 1px dashed var(--line); border-radius: 8px; background: var(--bg); }
+input[type=file] { font: inherit; width: 100%; padding: 8px; border: 1px dashed var(--field-line); border-radius: 8px; background: var(--bg); }
 
 /* sign-in */
 body.is-login { background: linear-gradient(160deg, var(--navy-deep), var(--navy) 60%, #22446f); }
@@ -52,14 +53,17 @@ body.is-login { background: linear-gradient(160deg, var(--navy-deep), var(--navy
 .login-band { background: #ffffff; border-bottom: 1px solid var(--line); padding: 22px 28px; display: grid; gap: 10px; }
 .login-band .logo { height: 42px; }
 .login-band .logo-l { display: block !important; } .login-band .logo-d { display: none !important; }
-.login-band .eyebrow { color: var(--orange-ink); }
+.login-band .eyebrow { color: #b5530a; } /* the band is always white, in both themes: light-ground orange-ink (5.0:1) */
 .login-body { padding: 24px 28px 26px; display: grid; gap: 16px; }
 .login-body h1 { font-size: 24px; }
 .hint { font-size: 12.5px; color: var(--muted); background: var(--bg); border: 1px dashed var(--line); border-radius: 8px; padding: 9px 11px; margin: 0; }
 .err { color: var(--bad); font-size: 13.5px; font-weight: 600; margin: 0; min-height: 1.3em; }
 .replist { display: grid; gap: 8px; }
 .rep { display: flex; gap: 12px; align-items: center; text-align: left; width: 100%; border: 1px solid var(--line); background: var(--panel); border-radius: var(--radius-md); padding: 10px 12px; cursor: pointer; }
-.rep:hover, .rep[aria-pressed=true] { border-color: var(--accent); background: var(--accent-soft); }
+.rep:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); background: var(--rail-hover); }
+.rep[aria-pressed=true] { position: relative; border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); padding-right: 40px; }
+.rep[aria-pressed=true]::after { content: ""; position: absolute; right: 16px; top: 50%; width: 6px; height: 12px; margin-top: -8px; border: solid var(--accent); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .av { width: 36px; height: 36px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 13px; flex: 0 0 auto; }
 .rep b { display: block; line-height: 1.25; } .rep span { font-size: 12.5px; color: var(--muted); }
 .dots { display: flex; gap: 12px; justify-content: center; padding: 4px 0; }

@@ -1,0 +1,792 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T07:52:00+00:00",
+  "title": "Design System: HazPack Compliance Solutions",
+  "extensions": {
+    "colorMeta": {
+      "navy": {
+        "role": "primary",
+        "displayName": "Shipping Navy",
+        "canonical": "#183152",
+        "tonalRamp": [
+          "#192433",
+          "#263c59",
+          "#305482",
+          "#386fb7",
+          "#6792cb",
+          "#9ab4d5",
+          "#c8d4e4",
+          "#eff2f6"
+        ]
+      },
+      "navy-deep": {
+        "role": "primary",
+        "displayName": "Deep Hold Navy",
+        "canonical": "#0f2139",
+        "tonalRamp": [
+          "#192434",
+          "#253c5b",
+          "#2e5385",
+          "#346ebb",
+          "#6491ce",
+          "#98b3d7",
+          "#c7d4e5",
+          "#eef2f6"
+        ]
+      },
+      "orange": {
+        "role": "secondary",
+        "displayName": "Safety Orange",
+        "canonical": "#F37A21",
+        "tonalRamp": [
+          "#3b2311",
+          "#693916",
+          "#9c4f16",
+          "#e06810",
+          "#ea8d48",
+          "#e8b087",
+          "#edd3bf",
+          "#f8f1ec"
+        ]
+      },
+      "orange-dark": {
+        "role": "secondary",
+        "displayName": "Pressed Orange",
+        "canonical": "#d9650f",
+        "tonalRamp": [
+          "#3b2312",
+          "#683a18",
+          "#9a5018",
+          "#dd6913",
+          "#e88d4a",
+          "#e7b188",
+          "#ecd3c0",
+          "#f8f1ed"
+        ]
+      },
+      "orange-ink": {
+        "role": "secondary",
+        "displayName": "Orange Ink",
+        "canonical": "#b5530a",
+        "tonalRamp": [
+          "#3b2311",
+          "#693a16",
+          "#9c4f17",
+          "#e06910",
+          "#ea8d48",
+          "#e8b187",
+          "#edd3bf",
+          "#f8f1ec"
+        ]
+      },
+      "orange-soft": {
+        "role": "secondary",
+        "displayName": "Orange Wash",
+        "canonical": "#fdeede",
+        "tonalRamp": [
+          "#3b2711",
+          "#694117",
+          "#9b5b17",
+          "#de7b11",
+          "#e99c49",
+          "#e8b988",
+          "#edd7c0",
+          "#f8f2ed"
+        ]
+      },
+      "on-orange": {
+        "role": "neutral",
+        "displayName": "On Orange",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#262626",
+          "#404040",
+          "#595959",
+          "#787878",
+          "#999999",
+          "#b8b8b8",
+          "#d6d6d6",
+          "#f2f2f2"
+        ]
+      },
+      "on-navy": {
+        "role": "neutral",
+        "displayName": "On Navy",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#262626",
+          "#404040",
+          "#595959",
+          "#787878",
+          "#999999",
+          "#b8b8b8",
+          "#d6d6d6",
+          "#f2f2f2"
+        ]
+      },
+      "on-navy-muted": {
+        "role": "neutral",
+        "displayName": "Navy Haze",
+        "canonical": "#c9d4e6",
+        "tonalRamp": [
+          "#1e242f",
+          "#2f3c51",
+          "#3e5375",
+          "#4d6ea2",
+          "#7891ba",
+          "#a4b3cb",
+          "#cdd4e0",
+          "#f0f2f5"
+        ]
+      },
+      "hero-lead": {
+        "role": "neutral",
+        "displayName": "Hero Lead",
+        "canonical": "#d6dfeb",
+        "tonalRamp": [
+          "#1e252e",
+          "#303d50",
+          "#405673",
+          "#5072a0",
+          "#7a95b8",
+          "#a5b5ca",
+          "#cdd5df",
+          "#f0f2f4"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#262626",
+          "#404040",
+          "#595959",
+          "#787878",
+          "#999999",
+          "#b8b8b8",
+          "#d6d6d6",
+          "#f2f2f2"
+        ]
+      },
+      "surface-tint": {
+        "role": "neutral",
+        "displayName": "Cool Paper",
+        "canonical": "#f3f6fa",
+        "tonalRamp": [
+          "#1d2530",
+          "#2d3d53",
+          "#3b5578",
+          "#4871a8",
+          "#7494be",
+          "#a1b4ce",
+          "#ccd5e1",
+          "#f0f2f5"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#dde3ec",
+        "tonalRamp": [
+          "#20252d",
+          "#333d4d",
+          "#44556e",
+          "#577199",
+          "#7f94b3",
+          "#a8b5c7",
+          "#cfd5dd",
+          "#f0f2f4"
+        ]
+      },
+      "field-line": {
+        "role": "neutral",
+        "displayName": "Field Edge",
+        "canonical": "#7d8ca3",
+        "tonalRamp": [
+          "#20252d",
+          "#333e4d",
+          "#44566f",
+          "#577299",
+          "#7f95b3",
+          "#a8b5c7",
+          "#cfd5dd",
+          "#f0f2f4"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Slate Ink",
+        "canonical": "#1b2535",
+        "tonalRamp": [
+          "#1f242e",
+          "#313c4f",
+          "#415471",
+          "#526f9e",
+          "#7b92b7",
+          "#a6b4c9",
+          "#ced4df",
+          "#f0f2f4"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Slate Muted",
+        "canonical": "#5a6678",
+        "tonalRamp": [
+          "#23262a",
+          "#393e46",
+          "#4f5764",
+          "#677588",
+          "#8c96a6",
+          "#b0b6bf",
+          "#d3d5da",
+          "#f1f2f3"
+        ]
+      },
+      "success": {
+        "role": "status",
+        "displayName": "Cleared Green",
+        "canonical": "#17794a",
+        "tonalRamp": [
+          "#163627",
+          "#205f41",
+          "#278c5b",
+          "#29c77b",
+          "#5bd79c",
+          "#93dcb9",
+          "#c5e8d7",
+          "#eef7f2"
+        ]
+      },
+      "success-soft": {
+        "role": "status",
+        "displayName": "Cleared Green Wash",
+        "canonical": "#e0f3e8",
+        "tonalRamp": [
+          "#1c3125",
+          "#2b543d",
+          "#387a54",
+          "#45ab70",
+          "#71c193",
+          "#a0d0b4",
+          "#cbe1d4",
+          "#eff5f2"
+        ]
+      },
+      "warning": {
+        "role": "status",
+        "displayName": "Amber Hold",
+        "canonical": "#a15c00",
+        "tonalRamp": [
+          "#3e2a0f",
+          "#6e4612",
+          "#a4640f",
+          "#ec8804",
+          "#f4a63e",
+          "#eebf81",
+          "#f0dabd",
+          "#f9f3ec"
+        ]
+      },
+      "warning-soft": {
+        "role": "status",
+        "displayName": "Amber Hold Wash",
+        "canonical": "#fff0d1",
+        "tonalRamp": [
+          "#3e2e0f",
+          "#6e5012",
+          "#a4730f",
+          "#eca004",
+          "#f4b93e",
+          "#eeca81",
+          "#f0dfbd",
+          "#f9f4ec"
+        ]
+      },
+      "danger": {
+        "role": "status",
+        "displayName": "Correction Red",
+        "canonical": "#b3341d",
+        "tonalRamp": [
+          "#371a15",
+          "#61291e",
+          "#8f3424",
+          "#cb3e24",
+          "#da6c58",
+          "#df9d91",
+          "#e9c9c4",
+          "#f7efee"
+        ]
+      },
+      "danger-soft": {
+        "role": "status",
+        "displayName": "Correction Red Wash",
+        "canonical": "#fbe3de",
+        "tonalRamp": [
+          "#391a14",
+          "#64281c",
+          "#94331f",
+          "#d33c1d",
+          "#e06a52",
+          "#e29c8d",
+          "#eac9c2",
+          "#f7efed"
+        ]
+      },
+      "info": {
+        "role": "status",
+        "displayName": "Manifest Blue",
+        "canonical": "#24609e",
+        "tonalRamp": [
+          "#172635",
+          "#233f5d",
+          "#2a5888",
+          "#2f77c1",
+          "#6098d2",
+          "#96b7da",
+          "#c6d6e6",
+          "#eef2f6"
+        ]
+      },
+      "info-soft": {
+        "role": "status",
+        "displayName": "Manifest Blue Wash",
+        "canonical": "#e1edf9",
+        "tonalRamp": [
+          "#172636",
+          "#21405f",
+          "#28598b",
+          "#2b78c5",
+          "#5c99d6",
+          "#94b8dc",
+          "#c5d6e7",
+          "#eef2f7"
+        ]
+      },
+      "dark-surface": {
+        "role": "neutral",
+        "displayName": "Night Ground",
+        "canonical": "#0c1422",
+        "tonalRamp": [
+          "#1b2332",
+          "#2a3a56",
+          "#36507d",
+          "#4069af",
+          "#6e8dc4",
+          "#9eb1d1",
+          "#cad3e2",
+          "#eff1f5"
+        ]
+      },
+      "dark-surface-tint": {
+        "role": "neutral",
+        "displayName": "Night Panel",
+        "canonical": "#131e31",
+        "tonalRamp": [
+          "#1c2331",
+          "#2b3a54",
+          "#38507a",
+          "#456aab",
+          "#718ec1",
+          "#a0b1cf",
+          "#cbd3e1",
+          "#eff1f5"
+        ]
+      },
+      "dark-rail": {
+        "role": "neutral",
+        "displayName": "Night Rail",
+        "canonical": "#0f1a2c",
+        "tonalRamp": [
+          "#1b2332",
+          "#293a56",
+          "#35507e",
+          "#3f6ab1",
+          "#6c8ec6",
+          "#9db1d2",
+          "#cad3e3",
+          "#eff1f5"
+        ]
+      },
+      "dark-line": {
+        "role": "neutral",
+        "displayName": "Night Hairline",
+        "canonical": "#26354d",
+        "tonalRamp": [
+          "#1e242e",
+          "#303c4f",
+          "#405373",
+          "#516f9f",
+          "#7a92b8",
+          "#a5b3ca",
+          "#ced4df",
+          "#f0f2f4"
+        ]
+      },
+      "dark-ink": {
+        "role": "neutral",
+        "displayName": "Night Ink",
+        "canonical": "#e6ecf5",
+        "tonalRamp": [
+          "#1c2430",
+          "#2c3c54",
+          "#395379",
+          "#466eaa",
+          "#7291c0",
+          "#a0b3cf",
+          "#cbd4e1",
+          "#eff2f5"
+        ]
+      },
+      "dark-muted": {
+        "role": "neutral",
+        "displayName": "Night Muted",
+        "canonical": "#9aa9bf",
+        "tonalRamp": [
+          "#21252c",
+          "#353e4a",
+          "#49566a",
+          "#5e7392",
+          "#8595ad",
+          "#abb5c4",
+          "#d0d5dc",
+          "#f1f2f4"
+        ]
+      },
+      "dark-navy-text": {
+        "role": "primary",
+        "displayName": "Night Navy",
+        "canonical": "#7f9cc4",
+        "tonalRamp": [
+          "#1e252f",
+          "#2f3d51",
+          "#3e5575",
+          "#4d71a3",
+          "#7894ba",
+          "#a4b4cc",
+          "#cdd5e0",
+          "#f0f2f5"
+        ]
+      },
+      "dark-orange-ink": {
+        "role": "secondary",
+        "displayName": "Night Orange",
+        "canonical": "#f3883a",
+        "tonalRamp": [
+          "#3b2311",
+          "#693917",
+          "#9b4f17",
+          "#de6811",
+          "#e98c49",
+          "#e8b088",
+          "#edd3c0",
+          "#f8f1ed"
+        ]
+      },
+      "map-night": {
+        "role": "neutral",
+        "displayName": "Map Night",
+        "canonical": "#0c1829",
+        "tonalRamp": [
+          "#192433",
+          "#263b59",
+          "#305282",
+          "#386db7",
+          "#6790cb",
+          "#9ab2d5",
+          "#c8d4e4",
+          "#eff2f6"
+        ]
+      },
+      "dark-field-line": {
+        "role": "neutral",
+        "displayName": "Night Field Edge",
+        "canonical": "#5f7396",
+        "tonalRamp": [
+          "#1e242e",
+          "#303c4f",
+          "#405373",
+          "#516f9f",
+          "#7a92b8",
+          "#a5b3ca",
+          "#ced4df",
+          "#f0f2f4"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "One per page, in hero bands; closing phrase in orange on navy."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section headings in navy."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card and step titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Website copy."
+      },
+      "body-app": {
+        "displayName": "Body (portal)",
+        "purpose": "Portal UI text; tables at 13.5px."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase eyebrows, stat keys, chip text."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "UN numbers and job IDs."
+      }
+    },
+    "darkStatus": {
+      "success": "#55c58a",
+      "success-soft": "#12301f",
+      "warning": "#f0b24f",
+      "warning-soft": "#3a2a0c",
+      "danger": "#f2806b",
+      "danger-soft": "#3d1a14",
+      "info": "#7db4ee",
+      "info-soft": "#14283f"
+    },
+    "gradients": [
+      {
+        "name": "navy-band",
+        "value": "linear-gradient(135deg,#0f2139,#183152 60%,#22446f)",
+        "purpose": "Hero bands, page heroes, portal banner and sign-in ground (160deg there)."
+      },
+      {
+        "name": "hazard-stripe",
+        "value": "repeating-linear-gradient(-45deg,#F37A21 0 16px,#0f2139 16px 32px)",
+        "purpose": "10px band under the header on hero pages."
+      }
+    ],
+    "shadows": [
+      {
+        "name": "card-lift",
+        "value": "0 14px 34px rgba(24,49,82,.12)",
+        "purpose": "Cards on hover with a 3px lift."
+      },
+      {
+        "name": "raised-panel",
+        "value": "0 18px 44px rgba(24,49,82,.10)",
+        "purpose": "Quote form and standalone panels."
+      },
+      {
+        "name": "dropdown",
+        "value": "0 18px 40px rgba(24,49,82,.16)",
+        "purpose": "Menus and multi-select panels."
+      },
+      {
+        "name": "focus-ring",
+        "value": "0 0 0 3px rgba(243,122,33,.2)",
+        "purpose": "Fields on focus, with an orange border."
+      }
+    ],
+    "motion": [
+      {
+        "name": "state",
+        "value": ".15s",
+        "purpose": "Hover colour and 1px button lift."
+      },
+      {
+        "name": "card",
+        "value": ".2s",
+        "purpose": "Card shadow and 3px lift."
+      },
+      {
+        "name": "brackets",
+        "value": ".25s ease",
+        "purpose": "Corner-bracket arms growing on hover."
+      },
+      {
+        "name": "illustration-reveal",
+        "value": "opacity .4s ease, transform .6s cubic-bezier(.3,1.25,.5,1)",
+        "purpose": "Step illustration pieces appearing."
+      },
+      {
+        "name": "stroke-draw",
+        "value": "stroke-dashoffset .55s ease",
+        "purpose": "Illustration lines drawing in."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce → transitions off",
+        "purpose": "Always honoured."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "cards-2up",
+        "value": "1100px"
+      },
+      {
+        "name": "split-stack",
+        "value": "960px"
+      },
+      {
+        "name": "nav-collapse",
+        "value": "900px"
+      },
+      {
+        "name": "footer-stack",
+        "value": "760px"
+      },
+      {
+        "name": "phone",
+        "value": "600px"
+      }
+    ],
+    "radiusNotes": {
+      "panel": "12px: dropdown panels, service icon tiles, builder step buttons"
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Orange fill, white bold label. The \"Request a Quote\" action.",
+      "html": "<button class=\"ds-btn-primary\">Request a Quote</button>",
+      "css": ".ds-btn-primary{font-family:Archivo,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;display:inline-flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;background:#F37A21;color:#fff;border:2px solid transparent;border-radius:10px;padding:14px 26px;cursor:pointer;transition:background .15s,transform .15s} .ds-btn-primary:hover{background:#d9650f;transform:translateY(-1px)} .ds-btn-primary:focus-visible{outline:3px solid #F37A21;outline-offset:2px}"
+    },
+    {
+      "name": "Client Portal Button",
+      "kind": "button",
+      "refersTo": "button-navy",
+      "description": "Navy header button. Never a text link.",
+      "html": "<a class=\"ds-btn-navy\" href=\"#\">Client Portal</a>",
+      "css": ".ds-btn-navy{font-family:Archivo,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;display:inline-flex;font-size:15px;font-weight:600;background:#183152;color:#fff;text-decoration:none;border-radius:10px;padding:9px 12px;transition:background .15s,transform .15s} .ds-btn-navy:hover{background:#0f2139;transform:translateY(-1px)} .ds-btn-navy:focus-visible{outline:3px solid #F37A21;outline-offset:2px}"
+    },
+    {
+      "name": "Ghost Button on Navy",
+      "kind": "button",
+      "refersTo": "button-ghost-on-navy",
+      "description": "Secondary action inside hero and navy bands.",
+      "html": "<div class=\"ds-navy-band\"><button class=\"ds-btn-ghost\">See our services</button></div>",
+      "css": ".ds-navy-band{background:linear-gradient(135deg,#0f2139,#183152 60%,#22446f);padding:24px;border-radius:14px} .ds-btn-ghost{font-family:Archivo,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:17px;font-weight:700;background:transparent;color:#fff;border:2px solid rgba(255,255,255,.45);border-radius:10px;padding:14px 26px;cursor:pointer;transition:border-color .15s,background .15s} .ds-btn-ghost:hover{border-color:#fff;background:rgba(255,255,255,.08)} .ds-btn-ghost:focus-visible{outline:3px solid #F37A21;outline-offset:2px}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Navy label above a white field; orange border and ring on focus.",
+      "html": "<label class=\"ds-field\"><span>Company name <b>*</b></span><input type=\"text\" placeholder=\"Pacific Lab Supply Co.\"></label>",
+      "css": ".ds-field{font-family:Archivo,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;display:block;max-width:360px} .ds-field span{display:block;font-weight:600;font-size:.9rem;color:#183152;margin-bottom:6px} .ds-field b{color:#b5530a} .ds-field input{width:100%;box-sizing:border-box;font:inherit;font-size:1rem;color:#1b2535;background:#fff;border:1.5px solid #7d8ca3;border-radius:10px;padding:12px 14px;transition:border-color .15s,box-shadow .15s} .ds-field input:hover{border-color:#5a6678} .ds-field input:focus{outline:none;border-color:#F37A21;box-shadow:0 0 0 3px rgba(243,122,33,.2)}"
+    },
+    {
+      "name": "Service Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Flat white card with a navy icon tile; lifts on hover.",
+      "html": "<article class=\"ds-card\"><div class=\"ds-icon\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 3l9 16H3z\"/><path d=\"M12 10v4M12 17v.5\"/></svg></div><h3>DG classification</h3><p>Classification across all 9 hazard classes, including SDS review and UN number identification.</p></article>",
+      "css": ".ds-card{font-family:Archivo,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;max-width:280px;background:#fff;border:1px solid #dde3ec;border-radius:14px;padding:28px 24px;transition:box-shadow .2s,transform .2s,border-color .2s} .ds-card:hover{box-shadow:0 14px 34px rgba(24,49,82,.12);transform:translateY(-3px);border-color:#c9d3e1} .ds-icon{width:52px;height:52px;border-radius:12px;background:#183152;display:grid;place-items:center;margin-bottom:18px} .ds-icon svg{width:26px;height:26px;fill:none;stroke:#F37A21;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round} .ds-card h3{font-size:1.15rem;font-weight:700;color:#183152;letter-spacing:-.015em;line-height:1.12;margin:0 0 .5em} .ds-card p{color:#5a6678;margin:0;font-size:16px;line-height:1.6}"
+    },
+    {
+      "name": "Industry Chip",
+      "kind": "chip",
+      "refersTo": "chip-industry",
+      "description": "Navy label block with an orange left tab.",
+      "html": "<span class=\"ds-chip\">Pharmaceuticals</span>",
+      "css": ".ds-chip{font-family:'Archivo Narrow',Archivo,system-ui,sans-serif;display:inline-block;background:#183152;color:#fff;border-left:5px solid #F37A21;padding:20px 18px;border-radius:0 10px 10px 0;text-transform:uppercase;letter-spacing:.07em;font-weight:700;font-size:.95rem}"
+    },
+    {
+      "name": "Status Pills",
+      "kind": "chip",
+      "refersTo": "pill-success",
+      "description": "Shipment states as labelled pills; never colour alone.",
+      "html": "<div class=\"ds-pills\"><span class=\"ds-pill ok\">Cleared to ship</span><span class=\"ds-pill warn\">In progress</span><span class=\"ds-pill bad\">Needs correction</span><span class=\"ds-pill info\">Completed</span></div>",
+      "css": ".ds-pills{display:flex;gap:8px;flex-wrap:wrap} .ds-pill{font-family:Archivo,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;display:inline-block;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap} .ds-pill.ok{background:#e0f3e8;color:#17794a} .ds-pill.warn{background:#fff0d1;color:#a15c00} .ds-pill.bad{background:#fbe3de;color:#b3341d} .ds-pill.info{background:#e1edf9;color:#24609e}"
+    },
+    {
+      "name": "Fact Tile with Corner Brackets",
+      "kind": "custom",
+      "description": "Signature crop-mark brackets; arms grow on hover.",
+      "html": "<div class=\"ds-navy-pad\"><div class=\"ds-cf\"><span>Air</span><b>IATA DGR certified</b></div></div>",
+      "css": ".ds-navy-pad{background:#0f2139;padding:24px} .ds-cf{font-family:Archivo,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;--c:#F37A21;--s:12px;--w:2px;display:grid;gap:3px;max-width:180px;padding:13px 14px;color:#fff;font-size:.93rem;line-height:1.3;background-color:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);background-image:linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c));background-repeat:no-repeat;background-origin:border-box;background-position:0 0,0 0,100% 0,100% 0,0 100%,0 100%,100% 100%,100% 100%;background-size:var(--s) var(--w),var(--w) var(--s),var(--s) var(--w),var(--w) var(--s),var(--s) var(--w),var(--w) var(--s),var(--s) var(--w),var(--w) var(--s);transition:background-size .25s ease} .ds-cf:hover{--s:20px;background-color:rgba(255,255,255,.07)} .ds-cf span{font-family:'Archivo Narrow',Archivo,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.12em;font-size:.72rem;font-weight:700;color:#8fa2bd} .ds-cf b{font-weight:700}"
+    },
+    {
+      "name": "UN Number Outline",
+      "kind": "custom",
+      "description": "Mono UN number in a navy outline, like a package marking.",
+      "html": "<span class=\"ds-un\">UN3481</span>",
+      "css": ".ds-un{display:inline-block;font:500 12px ui-monospace,'SF Mono',Menlo,Consolas,monospace;border:1.5px solid #183152;color:#1b2535;border-radius:4px;padding:0 5px}"
+    },
+    {
+      "name": "Site Navigation",
+      "kind": "nav",
+      "description": "Navy links, orange-dark hover, quote and portal buttons at the end.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\">Home</a><a href=\"#\">Services</a><a href=\"#\">Who We Serve</a><a href=\"#\">Contact</a><a class=\"q\" href=\"#\">Request a Quote</a><a class=\"p\" href=\"#\">Client Portal</a></nav>",
+      "css": ".ds-nav{font-family:Archivo,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;display:flex;align-items:center;gap:22px;font-weight:600;font-size:.97rem;padding:14px 20px;background:#fff;border-bottom:1px solid #dde3ec} .ds-nav a{color:#183152;text-decoration:none} .ds-nav a:hover{color:#d9650f} .ds-nav a:focus-visible{outline:3px solid #F37A21;outline-offset:2px} .ds-nav .q,.ds-nav .p{padding:9px 12px;border-radius:10px;font-weight:700;color:#fff} .ds-nav .q{background:#F37A21} .ds-nav .q:hover{background:#d9650f;color:#fff} .ds-nav .p{background:#183152} .ds-nav .p:hover{color:#fff;background:#0f2139}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Cleared Package",
+    "overview": "Everything on screen should look the way a shipment looks when HazPack has finished with it: checked, labelled, sealed and ready for the carrier. Nothing loose, nothing decorative for its own sake. Navy is the box and the paperwork, the steady material everything sits in. Orange is the mark that says something has passed, or that something needs action now. When orange appears, it means something.\n\nThe public website (Persuade and Read surfaces) is light: white and pale-tint sections punctuated by deep navy bands, with drawn SVG illustrations of packages, labels and routes rather than photography. The client portal (Operate) currently runs dark, with a navy-black rail and panels, a globe route map and status pills; a light portal theme is also part of the system (see Colors), and the owner's direction is that clients will be able to choose between them. Both surfaces share one type family, one radius scale and one vocabulary of shipping-world details: the diagonal hazard stripe, crop-mark corner brackets, UN numbers in a monospaced outline, and the orange dot that marks a completed step.\n\nThe tone is a specialist's, not a startup's: confident, plain and exact. Density is generous on the website and compact on the portal, where scanability beats atmosphere.",
+    "keyCharacteristics": [
+      "Navy carries the brand; orange is the signal, used sparingly.",
+      "One family (Archivo) at heavy weights for headings, Archivo Narrow uppercase for labels.",
+      "Flat surfaces with 1px hairlines; shadow only as a response to hover or for raised panels.",
+      "Shipping-world details (hazard stripe, corner brackets, UN outline, orange step dots) instead of stock icons or emoji.",
+      "Drawn illustrations in navy, orange and cardboard tan, always marked \"Illustration only\"."
+    ],
+    "rules": [
+      {
+        "name": "The Signal Rule",
+        "body": "Orange is a signal, not a surface. It marks the primary action, a completed step, an active state or something that needs attention. If a screen has orange on more than a few small elements besides its one primary button, something is decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The White-on-Orange Rule",
+        "body": "Orange buttons on the website carry white text (`on-orange`). This is the owner's decision (2026-11-30), made knowing white on orange is 2.8:1, below the 4.5:1 text standard. Keep button labels bold and at least 15px. The portal currently sets dark ink on its orange buttons; that difference is open, so ask before changing either surface to match the other.",
+        "section": "colors"
+      },
+      {
+        "name": "The Never-Colour-Alone Rule",
+        "body": "A status is always a word in a pill, never a coloured dot or tint by itself.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Weights Rule",
+        "body": "Headings are 800, emphasis is 700, body is 400. Nothing in between except 600 for nav and form labels.",
+        "section": "typography"
+      },
+      {
+        "name": "The Exact Names Rule",
+        "body": "Regulation names are set in full, never further abbreviated: IATA DGR, IMDG Code, 49 CFR.",
+        "section": "typography"
+      },
+      {
+        "name": "The Earned Lift Rule",
+        "body": "Surfaces are flat at rest. A shadow means \"this responds to you\" or \"this floats above the page\". Never use one as decoration.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep pages mostly white and cool paper, with navy bands for emphasis and orange for the signal.",
+      "Do set orange text in Orange Ink on light grounds and keep form-control borders at 3:1 or better.",
+      "Do use Archivo 800 with -0.015em tracking for headings and Archivo Narrow uppercase for small labels.",
+      "Do show every status as a labelled pill, never colour alone.",
+      "Do set UN numbers and job IDs in mono inside the navy outline.",
+      "Do use the supplied logo files only: full colour on light, reversed on navy, on a white tile where a dark ground needs the full-colour mark.",
+      "Do label package and inspection drawings \"Illustration only\" and say the carrier makes the final decision.",
+      "Do respect `prefers-reduced-motion`: transitions and step animations switch off.",
+      "Do keep motion short (.15–.25s for state, up to .7s for illustration reveals) and the hover lift small (1–3px)."
+    ],
+    "donts": [
+      "Don't use stock icon sets or emoji; use the logo mark, the orange hazard diamond, simple navy line icons and the orange dot.",
+      "Don't fill large areas with orange or put orange body text on white (use orange-ink).",
+      "Don't add shadows to surfaces at rest.",
+      "Don't redraw, recolour or retype the logo.",
+      "Don't abbreviate regulation names beyond IATA DGR, IMDG Code and 49 CFR.",
+      "Don't add a phone number to the header or turn the Client Portal button back into a text link.",
+      "Don't use the flyer's Canva photography on the web."
+    ]
+  }
+}

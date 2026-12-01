@@ -8,7 +8,7 @@ export const POST = handler(async (request) => {
   if (!body) return bad('Invalid request.');
   const r = await clientLogin(body.slug, body.password);
   if (r.error === 'locked') return bad('Too many attempts. Please try again in 15 minutes.', 429);
-  if (r.error) return bad('The company ID or password is incorrect.', 401);
+  if (r.error) return bad('The organization ID or password is incorrect.', 401);
   return json(
     { ok: true, org: { name: r.org.name }, profiles: r.org.reps.map(({ id, name, title }) => ({ id, name, title })) },
     200,

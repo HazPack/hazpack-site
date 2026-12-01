@@ -181,6 +181,9 @@ try {
   check('JPEG accepted as photo', (await up('Photo', JPG, 'box.jpg')).status === 200);
   check('PNG refused as DGD', (await up('DGD', PNG)).status === 400);
   check('PDF refused as photo', (await up('Photo', PDF)).status === 400);
+  check('PDF accepted as SDS', (await up('SDS', PDF, 'SDS.pdf')).status === 200);
+  check('PDF accepted as UN 38.3 summary', (await up('UN383', PDF, 'UN38.3.pdf')).status === 200);
+  check('PNG refused as SDS', (await up('SDS', PNG)).status === 400);
   check('text renamed to .pdf refused', (await up('Other', Buffer.from('<script>alert(1)</script>'), 'evil.pdf')).status === 400);
   check('oversized file refused', (await up('Other', Buffer.concat([PDF, Buffer.alloc(3.2 * 1024 * 1024)]))).status === 400);
   check('clients cannot upload invoices', (await up('Invoice', PDF)).status === 400);

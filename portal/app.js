@@ -58,6 +58,8 @@
   function initials(n) { return n.split(' ').map(function (p) { return p[0]; }).slice(0, 2).join('').toUpperCase(); }
   /* Clients see their own reference number (their PO or order number) wherever a job is named. HazPack keeps the HP number. */
   function jn(j) { return j ? (j.ref || j.id) : ''; }
+  /* HazPack's own job number, shown small under the client's reference (owner decision 2026-12-01: the client's reference is the job's name). */
+  function hpLine(j) { return j && j.ref && j.ref !== j.id ? '<div class="hp-no">HazPack job <span class="mono">' + esc(j.id) + '</span></div>' : ''; }
   function jnId(id) { if (!id) return id; var j = S.org ? S.org.jobs.filter(function (x) { return x.id === id; })[0] : null; if (!j) Object.keys(ORGS).some(function (k) { j = ORGS[k].jobs.filter(function (x) { return x.id === id; })[0]; return !!j; }); return j ? jn(j) : id; }
   function clientText(t) { return String(t).replace(/HP-\d{4}-\d{3}/g, function (m) { return jnId(m); }); }
   function pt(code) { return code ? AP[code] : null; }
@@ -78,8 +80,8 @@
   function isOpen(j) { return j.done < j.steps.length; }
   function pill(j) { var s = jobStatus(j); return '<span class="pill ' + s[1] + '">' + s[0] + '</span>'; }
   function latest(j, type) { return S.org.files.filter(function (f) { return f.job === j.id && f.type === type; }).sort(function (a, b) { return b.date - a.date; })[0]; }
-  var TYPE_LABEL = { DGD: 'Declaration (DGD)', Report: 'Inspection report', Invoice: 'Invoice', Photo: 'Packing photo', Other: 'Other document' };
-  function ftype(t) { return { DGD: ['DGD', ''], Report: ['RPT', ''], Invoice: ['INV', 'inv'], Photo: ['IMG', 'oth'], Other: ['DOC', 'oth'] }[t] || ['DOC', 'oth']; }
+  var TYPE_LABEL = { DGD: 'Declaration (DGD)', SDS: 'Safety data sheet (SDS)', UN383: 'UN 38.3 test summary', Report: 'Inspection report', Invoice: 'Invoice', Photo: 'Packing photo', Other: 'Other document' };
+  function ftype(t) { return { DGD: ['DGD', ''], SDS: ['SDS', 'oth'], UN383: ['38.3', 'oth'], Report: ['RPT', ''], Invoice: ['INV', 'inv'], Photo: ['IMG', 'oth'], Other: ['DOC', 'oth'] }[t] || ['DOC', 'oth']; }
   function routeOf(j) { return j.from && j.to && AP[j.from] && AP[j.to]; }
   function sea(j) { return j.mode === 'Ocean' && !!j.pol; }
   function fromText(j) { return sea(j) ? j.pol : (j.from || 'LAX'); }
@@ -361,7 +363,7 @@
     var pad = '';
     if (S.pendingRep) {
       var dots = ''; for (var i = 0; i < 4; i++) dots += '<i class="' + (i < S.pin.length ? 'on' : '') + '"></i>';
-      pad = '<div class="dots" aria-label="PIN entry, ' + S.pin.length + ' of 4 digits">' + dots + '</div><p class="err" role="alert" style="text-align:center">' + esc(S.pinErr) + '</p><div class="pad-grid">' +
+      pad = '<div class="dots" aria-hidden="true">' + dots + '</div><p class="err" style="text-align:center">' + esc(S.pinErr) + '</p><div class="pad-grid">' +
         [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return '<button type="button" data-act="digit" data-d="' + n + '">' + n + '</button>'; }).join('') +
         '<button type="button" class="aux" data-act="pinClear">Clear</button><button type="button" data-act="digit" data-d="0">0</button><button type="button" class="aux" data-act="pinBack" aria-label="Delete last digit">Delete</button></div>';
     }
@@ -438,13 +440,13 @@
     var wk = files.filter(function (f) { return TODAY - f.date <= 7 * 864e5; }).length;
     var first = staff() ? staffName() : S.rep.name.split(' ')[0];
     return '<section class="banner"><div><p class="eyebrow">' + esc(S.org.name) + '</p><h2>' + (staff() ? 'Viewing ' + esc(S.org.name) : 'Welcome back, ' + esc(first)) + '</h2><p>Here is where ' + (showWho() ? 'all jobs' : 'your jobs') + ' stand on ' + fmt(TODAY) + '.</p></div>' +
-      (fix.length ? '<button type="button" class="btn" data-act="job" data-id="' + fix[0].id + '">Review the job that needs correction</button>' : !staff() ? ihb('Start a new job request', 'type="button" data-act="request"', 'lg') : '') + '</section>' +
-      onboardCard() + '<div class="stats"><div class="card stat cf' + (fix.length || quotesWaiting().length ? ' attn' : '') + '"><span class="k">Needs your attention</span><span class="v">' + (fix.length + quotesWaiting().length) + '</span><span class="s">' + (quotesWaiting().length ? 'corrections and quotes to approve' : 'awaiting a correction') + '</span></div>' +
+      (staff() && fix.length ? '<button type="button" class="btn" data-act="job" data-id="' + fix[0].id + '">Review the job that needs correction</button>' : !staff() && attentionItems().length ? '' : !staff() ? ihb('Start a new job request', 'type="button" data-act="request"', 'lg') : '') + '</section>' +
+      onboardCard() + attentionCard() + '<div class="stats">' +
       '<div class="card stat cf"><span class="k">Open jobs</span><span class="v">' + open.length + '</span><span class="s">being worked by HazPack</span></div>' +
       '<div class="card stat cf"><span class="k">Requests under review</span><span class="v">' + req.length + '</span><span class="s">waiting for HazPack to accept</span></div>' +
       '<div class="card stat cf"><span class="k">Files added this week</span><span class="v">' + wk + '</span><span class="s">declarations, reports, invoices</span></div></div>' +
-      looseQuotesCard() + '<div class="card"><h2>Routes</h2><div class="pad">' + globeHtml(jobs.filter(isOpen), { label: 'Routes for open jobs', empty: 'Routes for open jobs appear here.' }) + '</div></div>' +
-      '<div class="card"><h2>Jobs</h2>' + (jobs.length ? jobTable(jobs.slice(0, 5)) : emptyS('No jobs yet', 'Start a job request and it appears here.', !staff() ? '' + ihb('New job request', 'type="button" data-act="request"', 'sm') + '' : '')) + '</div>' +
+      '<div class="card"><h2>Jobs</h2>' + (jobs.length ? jobTable(sortJobs(jobs).slice(0, 5)) : emptyS('No jobs yet', 'Start a job request and it appears here.', !staff() ? '' + ihb('New job request', 'type="button" data-act="request"', 'sm') + '' : '')) + '</div>' +
+      '<div class="card"><h2>Routes</h2><div class="pad">' + globeHtml(jobs.filter(isOpen), { label: 'Routes for open jobs', empty: 'Routes for open jobs appear here.' }) + '</div></div>' +
       '<div class="two"><div class="card"><h2>Latest files</h2><ul class="list">' + (recentFiles.length ? recentFiles.map(fileRowCompact).join('') : '<li class="muted">No files yet.</li>') + '</ul></div>' +
       '<div class="card"><h2>Recent activity</h2><ul class="list">' + (feed.length ? feed.map(function (n) { return '<li><div class="t"><b style="font-weight:500">' + esc(clientText(n.text)) + '</b><span class="mono">' + esc(jnId(n.job)) + ' · ' + fmt(n.date) + '</span></div></li>'; }).join('') : '<li class="muted">No activity yet.</li>') + '</ul></div></div>';
   }
@@ -515,9 +517,11 @@
     var a = pt(j.from), b = pt(j.to), t = S.jobTab, ok = routeOf(j);
     var files = S.org.files.filter(function (f) { return f.job === j.id; }).sort(function (x, y) { return y.date - x.date; });
     var body = '';
+    /* What the client must do (quote, request status, correction) comes before the route map and stays put across tabs. */
+    var actHtml = quoteBanner(j) + (j.pending && !staff() ? '<div class="pad" style="padding-bottom:0"><div class="alert" style="border-color:var(--info);background:var(--info-soft)"><b style="color:var(--info)">Request received.</b> HazPack is reviewing it and will open the job shortly. You will get a notification when that happens.' + withdrawBtn(j) + '</div></div>' : '') +
+        (j.fix ? fixPanel(j) : '');
     if (t === 'overview') {
-      body = quoteBanner(j) + (j.pending && !staff() ? '<div class="pad" style="padding-bottom:0"><div class="alert" style="border-color:var(--info);background:var(--info-soft)"><b style="color:var(--info)">Request received.</b> HazPack is reviewing it and will open the job shortly. You will get a notification when that happens.' + withdrawBtn(j) + '</div></div>' : '') +
-        (j.fix ? fixPanel(j) : '') +
+      body = (staff() ? actHtml : '') +
         '<dl class="dl"><div><dt>UN number</dt><dd><span class="un">' + esc(j.un || '—') + '</span></dd></div><div><dt>Hazard class</dt><dd>' + esc(j.cls) + '</dd></div><div><dt>Packing group</dt><dd>' + esc(j.pg) + '</dd></div><div><dt>Quantity</dt><dd>' + esc(j.qty || '—') + '</dd></div><div><dt>Transport</dt><dd>' + j.mode + '</dd></div><div><dt>Your reference</dt><dd class="mono">' + esc(j.ref || '—') + '</dd></div>' +
         '<div><dt>Requested by</dt><dd>' + esc(repName(j.rep)) + '</dd></div><div><dt>Services</dt><dd>' + j.svc.map(function (k) { return SVC[k]; }).join(', ') + '</dd></div><div><dt>Required by</dt><dd>' + (j.req ? fmt(isoDate(j.req)) : 'Not set') + '</dd></div>' +
         (sea(j) ? '<div class="wide2"><dt>Ports</dt><dd>' + seaRoute(j) + '</dd></div>' : '') + noteRow(j) + '<div class="wide2"><dt>DGD</dt><dd>' + docCell(latest(j, 'DGD'), 'Not uploaded yet') + '</dd></div><div class="wide2"><dt>Invoice</dt><dd>' + docCell(latest(j, 'Invoice'), 'Not sent yet') + '</dd></div></dl>' + goodsView(j) + (staff() ? '' : '<div class="pad" style="padding-top:0">' + taskRows(j) + '</div>');
@@ -537,7 +541,8 @@
     if (staff()) return staffWorkspace(j, tabsCard);
     var foot = ok ? [esc(a.city) + ' (' + a.code + ') to ' + esc(b.city) + ' (' + b.code + ')', j.mode + ' route'] : null;
     return '<div style="display:grid;gap:14px"><button type="button" class="btn ghost sm back-m" data-act="backList">&larr; All jobs</button>' +
-      '<div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap"><div><h2 class="mono" style="font-family:var(--font-mono);font-size:22px">' + esc(jn(j)) + '</h2><div class="muted">' + esc(j.item) + '' + '</div></div>' + pill(j) + '</div>' + sb +
+      '<div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap"><div><h2 class="mono" style="font-family:var(--font-mono);font-size:22px">' + esc(jn(j)) + '</h2><div class="muted">' + esc(j.item) + '</div>' + hpLine(j) + '</div>' + pill(j) + '</div>' + sb +
+      (actHtml ? '<div class="card job-act">' + actHtml + '</div>' : '') +
       mapHtml([j], { labels: true, empty: sea(j) ? 'Ocean shipment: ' + seaRoute(j) + '. One of these ports is not on the map yet. HazPack can add it.' : j.toText ? 'The destination ' + esc(j.toText) + ' is not on the map yet. HazPack can add it.' : undefined, label: ok ? 'Route from ' + a.city + ' to ' + b.city : 'Route', foot: foot }) +
       tabsCard + jobDock(j) + '</div>';
   }
@@ -588,21 +593,40 @@
     var nb = document.getElementById('notebar'); nb.hidden = !(S.demo && S.stage === 'app'); nb.textContent = 'Sample data. Every company, person and file here is made up, and this copy resets from time to time.';
     if (S.stage === 'org') { app.innerHTML = orgView(); RT.mountGlobes(app); return; }
     if (S.stage === 'staff') { app.innerHTML = staffView(); RT.mountGlobes(app); return; }
-    if (S.stage === 'pin') { app.innerHTML = pinView(); RT.mountGlobes(app); return; }
+    if (S.stage === 'pin') {
+      /* Re-rendering replaces every button, so put focus back on the one that was pressed (or the chosen name), and say the PIN progress out loud. */
+      var fa = document.activeElement, fk = fa && fa.dataset && fa.dataset.act ? [fa.dataset.act, fa.dataset.d || fa.dataset.id || ''] : null;
+      app.innerHTML = pinView(); RT.mountGlobes(app);
+      var back = fk && Array.prototype.find.call(app.querySelectorAll('[data-act]'), function (b) { return b.dataset.act === fk[0] && (b.dataset.d || b.dataset.id || '') === fk[1]; });
+      if (back) back.focus();
+      var who = S.pendingRep && S.org && S.org.reps.filter(function (r) { return r.id === S.pendingRep; })[0];
+      pinSay(!who ? '' : S.pinErr ? S.pinErr : S.pinBusy ? 'Checking your PIN.' :
+        S.pin.length ? S.pin.length + ' of 4 digits entered.' : who.name + ' selected. Enter your 4-digit PIN with the keypad or your keyboard.');
+      return;
+    }
     var foc = document.activeElement && (document.activeElement.id === 'q' || document.activeElement.id === 'bq') ? document.activeElement.id : null;
     if (!staff() && (S.view === 'billing' || S.view === 'doc' || S.view === 'staffhome')) S.view = 'dashboard';
     if (staff() && S.view === 'invoices') S.view = 'dashboard';
     if (S.view === 'doc' && !ED) S.view = 'billing';
     var body = { dashboard: dashboard, jobs: jobsView, files: filesView, team: teamView, billing: billingView, doc: docView, staffhome: staffHome, invoices: invoicesView, clients: clientsView }[S.view]();
     var jl = document.getElementById('jlistWrap'), jlTop = jl ? jl.scrollTop : 0; /* keep the job list where it was */
+    /* A re-render replaces every control; remember which one had keyboard focus so it can be focused again. */
+    var fe = !foc && document.activeElement, fkey = fe && fe !== document.body && app.contains(fe) && fe.dataset && fe.dataset.act ? [fe.dataset.act, fe.dataset.k || fe.dataset.id || fe.dataset.d || fe.dataset.v || ''] : null;
     app.innerHTML = '<div class="shell">' + rail() + '<div class="work" style="position:relative">' + topbar() + '<main class="content">' + body + '</main></div>' + navDock() + '</div>';
     if (jlTop && (jl = document.getElementById('jlistWrap'))) jl.scrollTop = jlTop;
     RT.mountGlobes(app);
     if (foc) { var q = document.getElementById(foc); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
+    if (fkey) { var fb = Array.prototype.find.call(app.querySelectorAll('[data-act]'), function (el) { return el.dataset.act === fkey[0] && (el.dataset.k || el.dataset.id || el.dataset.d || el.dataset.v || '') === fkey[1] && el.tagName !== 'TR'; }); if (fb) fb.focus({ preventScroll: true }); }
     fitPaper(); if (S.view === 'doc') costRefresh(); cmDraw(); railAfter(); flipAfter(); dockAfter(); labelTables(); polishAfter(); S.recAnim = false;
   }
 
   /* ---------- helpers ---------- */
+  /* One live region that outlives re-renders; a region created inside freshly written HTML is not reliably announced. */
+  var pinLive = null, pinLast = '';
+  function pinSay(msg) {
+    if (!pinLive) { pinLive = document.createElement('p'); pinLive.className = 'sr-only'; pinLive.setAttribute('role', 'status'); document.body.appendChild(pinLive); }
+    if (msg === pinLast) return; pinLast = msg; pinLive.textContent = msg;
+  }
   function toast(msg) { var t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 3400); }
   function closeModal() { layer.innerHTML = ''; }
   function openModal(html) { layer.innerHTML = '<div class="veil" id="veil">' + html + '</div>'; var v = document.getElementById('veil'); v.addEventListener('click', function (e) { if (e.target === v) closeModal(); }); var f = layer.querySelector('select, input, button'); if (f) f.focus(); }
@@ -817,7 +841,7 @@
     openModal('<form class="modal" id="upForm" role="dialog" aria-modal="true" aria-label="Upload a file"><h2>' + (st ? 'Upload a file for ' + esc(o.name) : 'Upload a file to HazPack') + '</h2>' +
       '<input type="hidden" id="ustep" value="' + esc(step || '') + '"><label class="f" for="us">Job<select id="us">' + opts + '</select></label><label class="f" for="ut">File type<select id="ut">' + types + '</select></label>' +
       dropBox('uf', 'File', 'PDF, PNG or JPG, up to 3 MB', 'required') + '<label class="f" for="un">Note (optional)<input id="un" type="text" placeholder="For example: Signed, or Corrected quantity"></label>' +
-      '<p class="hint">' + (st ? 'People who can see this job and have email alerts on get an email from ' + FROM_EMAIL + '. Everyone else who can see the job gets a portal notification.' : 'HazPack staff are notified as soon as you upload.') + ' Choose Declaration (DGD) and the portal reads the airports from the PDF to draw the route.</p>' +
+      '<p class="hint">' + (st ? 'People who can see this job and have email alerts on get an email from ' + FROM_EMAIL + '. Everyone else who can see the job gets a portal notification.' : 'HazPack is notified as soon as you upload.') + ' If you upload a Declaration (DGD), the job\'s route is filled in from it.</p>' +
       '<div class="row"><button type="button" class="btn ghost" data-act="closeModal">Cancel</button><button type="submit" class="btn" id="upGo">Upload</button></div></form>');
     document.getElementById('upForm').addEventListener('submit', function (e) {
       e.preventDefault();
@@ -1053,8 +1077,8 @@
      id, label, help, file type on the job, note on the file, kind of file (pdf / img / any), several files allowed. */
   var REQ_DOCS = [
     ['dgd', 'Dangerous Goods Declaration (DGD)', 'We read the goods and route from it', 'DGD', 'Sent with the request', 'pdf', false],
-    ['sds', 'Safety data sheet (SDS)', 'One for each product', 'Other', 'Safety data sheet', 'pdf', true],
-    ['un383', 'UN 38.3 test summary', 'For lithium batteries', 'Other', 'UN 38.3 test summary', 'pdf', true],
+    ['sds', 'Safety data sheet (SDS)', 'One for each product', 'SDS', 'Safety data sheet', 'pdf', true],
+    ['un383', 'UN 38.3 test summary', 'For lithium batteries', 'UN383', 'UN 38.3 test summary', 'pdf', true],
     ['photo', 'Photos of the goods', 'Packages, labels or the products', 'Photo', 'Photos of the goods', 'img', true]
   ];
   var REQ_KIND = { pdf: ['PDF', 'accept="application/pdf,.pdf" data-pdf="1"'], img: ['PNG or JPG', 'accept="image/png,image/jpeg,.png,.jpg,.jpeg" data-img="1"'], any: ['PDF, PNG or JPG', 'accept="application/pdf,image/png,image/jpeg,.pdf,.png,.jpg,.jpeg"'] };
@@ -1191,6 +1215,8 @@
 
   function iso(dt) { return dt.getFullYear() + '-' + ('0' + (dt.getMonth() + 1)).slice(-2) + '-' + ('0' + dt.getDate()).slice(-2); }
   function isoDate(s) { return s ? new Date(s + 'T12:00:00') : null; }
+  /* On screen every date reads the same way (Nov 10, 2026); printed documents and exports keep MM/DD/YYYY via mdy(). */
+  function dOn(s) { return s ? fmt(isoDate(s)) : ''; }
   function mdy(s) { return s ? s.slice(5, 7) + '/' + s.slice(8, 10) + '/' + s.slice(0, 4) : ''; }
   function addDays(s, n) { var dt = isoDate(s); if (!dt) return ''; dt.setDate(dt.getDate() + n); return iso(dt); }
   function longDate(s) { var dt = isoDate(s); return dt ? dt.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : ''; }
@@ -1398,8 +1424,8 @@
     billIds = list.map(function (x) { return x.id; }); var nSel = Object.keys(sel).length;
     var rows = list.map(function (x) {
       var t = docTotal(x);
-      return '<tr class="click' + (selMode && sel[x.id] ? ' sel' : '') + '" data-act="' + (selMode ? 'bulkRow' : 'docOpen') + '" data-id="' + x.id + '">' + (selMode ? '<td class="cb"><input type="checkbox" data-act="bulkOne" data-id="' + x.id + '"' + (sel[x.id] ? ' checked' : '') + ' aria-label="Select ' + esc(x.docNum) + '"></td>' : '') + '<td class="mono nw"><b>' + esc(x.docNum) + '</b><br><span class="muted" style="font-size:12px;font-family:var(--font-sans)">' + x.type + (x.decision ? ' · ' + x.decision.action + ' by ' + esc(x.decision.by) + ', ' + mdy(x.decision.when) : '') + '</span></td><td>' + mdy(x.date) + '</td><td class="nw">' + esc(docOrgName(x)) + '</td><td class="mono nw">' + esc(jnId(x.jobId) || '—') + '</td><td>' + money(t) + '</td><td class="nw">' + profitCell(x) + '</td><td>' + statusSel(x) + '</td>' +
-        '<td>' + (x.type === 'Invoice' ? mdy(dueOf(x)) : '—') + '</td><td>' + (x.fileId ? '<span class="pill ok">Sent</span>' : '<span class="muted">Not sent</span>') + '</td>' +
+      return '<tr class="click' + (selMode && sel[x.id] ? ' sel' : '') + '" data-act="' + (selMode ? 'bulkRow' : 'docOpen') + '" data-id="' + x.id + '">' + (selMode ? '<td class="cb"><input type="checkbox" data-act="bulkOne" data-id="' + x.id + '"' + (sel[x.id] ? ' checked' : '') + ' aria-label="Select ' + esc(x.docNum) + '"></td>' : '') + '<td class="mono nw"><b>' + esc(x.docNum) + '</b><br><span class="muted" style="font-size:12px;font-family:var(--font-sans)">' + x.type + (x.decision ? ' · ' + x.decision.action + ' by ' + esc(x.decision.by) + ', ' + dOn(x.decision.when) : '') + '</span></td><td>' + dOn(x.date) + '</td><td class="nw">' + esc(docOrgName(x)) + '</td><td class="mono nw">' + esc(jnId(x.jobId) || '—') + '</td><td>' + money(t) + '</td><td class="nw">' + profitCell(x) + '</td><td>' + statusSel(x) + '</td>' +
+        '<td>' + (x.type === 'Invoice' ? dOn(dueOf(x)) : '—') + '</td><td>' + (x.fileId ? '<span class="pill ok">Sent</span>' : '<span class="muted">Not sent</span>') + '</td>' +
         '<td class="go nw">' + (x.type === 'Quote' && x.status !== 'Declined' ? '<button type="button" class="linkbtn mk" data-act="docToInvoice" data-id="' + x.id + '">Make invoice</button>' : '') + '</td></tr>';
     }).join('');
     var card = function (k, v, s, cls) { return '<div class="card stat cf' + (cls || '') + '"><span class="k">' + k + '</span><span class="v">' + v + '</span><span class="s">' + s + '</span></div>'; };
@@ -1756,7 +1782,7 @@
     return '<div class="stats">' + (d.cl ? sumBox('Balance due', money(d.due), d.due ? ' attn' : '') + sumBox('Overdue', money(d.over), d.over ? ' attn' : '') + sumBox('Open invoices', r.length) : sumBox('Invoiced', money(d.inv)) + sumBox('Paid', money(d.paid)) + sumBox('Balance due', money(d.due), d.due ? ' attn' : '') + sumBox('Overdue', money(d.over), d.over ? ' attn' : '')) + '</div>' +
       '<div class="statline" aria-label="Balance by age">' + ag('Not yet due', d.ag.cur) + ag('1 to 30 days late', d.ag.d30) + ag('31 to 60 days late', d.ag.d60) + ag('Over 60 days late', d.ag.d61) + '</div>' +
       '<div class="tbl-wrap"><table><thead><tr><th>Date</th><th>Invoice</th><th>Job</th><th>Due</th><th>Amount</th><th>Status</th><th>Balance</th></tr></thead><tbody>' +
-      (r.length ? r.map(function (w) { var x = w.x; return '<tr><td>' + mdy(x.date) + '</td><td class="mono nw">' + esc(x.docNum) + '</td><td class="mono nw">' + esc(jnId(x.jobId) || '—') + '</td><td>' + mdy(dueOf(x)) + '</td><td>' + money(w.t) + '</td><td>' + (w.paid ? '<span class="pill ok">Paid</span>' : w.late ? '<span class="pill bad">' + w.late + (w.late === 1 ? ' day late' : ' days late') + '</span>' : '<span class="pill warn">Due</span>') + '</td><td><b>' + money(w.bal) + '</b></td></tr>'; }).join('') + '<tr><td colspan="4"><b>Total</b></td><td><b>' + money(d.inv) + '</b></td><td></td><td><b>' + money(d.due) + '</b></td></tr>'
+      (r.length ? r.map(function (w) { var x = w.x; return '<tr><td>' + dOn(x.date) + '</td><td class="mono nw">' + esc(x.docNum) + '</td><td class="mono nw">' + esc(jnId(x.jobId) || '—') + '</td><td>' + dOn(dueOf(x)) + '</td><td>' + money(w.t) + '</td><td>' + (w.paid ? '<span class="pill ok">Paid</span>' : w.late ? '<span class="pill bad">' + w.late + (w.late === 1 ? ' day late' : ' days late') + '</span>' : '<span class="pill warn">Due</span>') + '</td><td><b>' + money(w.bal) + '</b></td></tr>'; }).join('') + '<tr><td colspan="4"><b>Total</b></td><td><b>' + money(d.inv) + '</b></td><td></td><td><b>' + money(d.due) + '</b></td></tr>'
         : '<tr><td colspan="7">' + (d.cl ? emptyS('Nothing owing', 'You have no unpaid invoices.', '') : emptyS('No invoices in this period', 'Change the dates, or pick another company.', '')) + '</td></tr>') + '</tbody></table></div>';
   }
   function stmtModal() {
@@ -1851,6 +1877,9 @@
         sel = {}; selMode = false; closeModal(); render(); toast('Deleted ' + n + (n === 1 ? ' document.' : ' documents.')); return true;
       case 'docNew': ED = edNew(ds.m, ds.org || '', ds.job || ''); S.view = 'doc'; render(); window.scrollTo(0, 0); if (ED.prefilled) toast('Lines filled from the job\'s services and piece count. Check them before sending.'); return true;
       case 'docOpen': x = DOCS.filter(function (y) { return y.id === ds.id; })[0]; ED = edFromDoc(x); S.view = 'doc'; render(); window.scrollTo(0, 0); return true;
+      case 'docLate': x = DOCS.filter(function (y) { return y.id === ds.id; })[0]; if (!x) return true;
+        ED = edFromDoc(x); ED.late = lateTier(x) || '1.5'; S.view = 'doc'; render(); window.scrollTo(0, 0);
+        toast(lateRate(ED.late).toFixed(1) + '% late fee added to ' + x.docNum + '. Check it, then send the updated invoice so the client sees it.', 'ok'); return true;
       case 'docToInvoice':
         x = DOCS.filter(function (y) { return y.id === ds.id; })[0]; if (!x) return true;
         var ni = edFromDoc(x); ni.id = null; ni.type = 'Invoice'; ni.docNum = ''; ni.autoNum = true; ni.date = iso(TODAY); ni.status = 'Unpaid'; ni.fileId = ''; ni.fromQuote = x.id; ni.notes = (ni.notes ? ni.notes + '\n' : '') + 'Based on quote ' + x.docNum + '.'; autoNum(ni);
@@ -2015,9 +2044,12 @@
 
   /* ----- jobs list sorting ----- */
   var JOB_ORDER = { 'Correction received': 0, 'Needs correction': 0, 'Request received': 1, 'In progress': 2, 'Cleared to ship': 3, 'Completed': 4 };
+  /* A job waiting on the client (a correction they have not answered) is pinned first in client lists. */
+  function waitsOnClient(j) { return !staff() && !!j.fix && !j.fixReply; }
   function sortJobs(list) {
     var k = S.js || 'new';
     return list.slice().sort(function (a, b) {
+      var pa = waitsOnClient(a), pb = waitsOnClient(b); if (pa !== pb) return pa ? -1 : 1;
       if (k === 'old') return a.ev[0][0] - b.ev[0][0];
       if (k === 'id') return a.id.localeCompare(b.id);
       if (k === 'status') return (JOB_ORDER[jobStatus(a)[0]] - JOB_ORDER[jobStatus(b)[0]]) || (b.ev[0][0] - a.ev[0][0]);
@@ -2035,14 +2067,50 @@
     var ids = vis().map(function (j) { return j.id; });
     return DOCS.filter(function (x) { return x.type === 'Invoice' && x.orgId === S.org.id && x.fileId && x.status !== 'Cancelled' && ids.indexOf(x.jobId) > -1; });
   }
+  /* ----- client: everything waiting on them, one line and one action each ----- */
+  function attentionItems() {
+    if (staff()) return [];
+    var items = [];
+    vis().filter(function (j) { return j.fix && !j.fixReply; }).forEach(function (j) {
+      items.push(['<span class="mono">' + esc(jn(j)) + '</span> · needs a correction', (j.fixNote ? esc(j.fixNote.trim()) + (/[.!?]$/.test(j.fixNote.trim()) ? '' : '.') + ' It cannot be cleared to ship until this is fixed.' : esc(j.item) + ' · it cannot be cleared to ship until this is fixed'),
+        '<button type="button" class="btn sm" data-act="job" data-id="' + j.id + '">Review correction</button>']);
+    });
+    quotesWaiting().forEach(function (q) {
+      var what = q.jobId ? 'For ' + esc(jnId(q.jobId)) + ' · HazPack starts this work once you accept' : esc(q.lines.slice(0, 3).map(function (l) { return l.label; }).join(', ') + (q.lines.length > 3 ? ' and more' : '')) + ' · accepting opens a new job request';
+      items.push(['<span class="mono">' + esc(q.docNum) + '</span> · quote for ' + money(docTotal(q)), what + ' · sent ' + dOn(q.date),
+        '<button type="button" class="btn sm" data-act="quoteAccept" data-id="' + q.fileId + '">Accept quote</button><button type="button" class="btn ghost sm" data-act="view" data-id="' + q.fileId + '">View</button><button type="button" class="btn ghost sm" data-act="quoteDecline" data-id="' + q.fileId + '">Decline</button>']);
+    });
+    /* Invoices are not listed here: they go to the company's accounting team by email, not to the people who request jobs. */
+    return items;
+  }
+  function attentionCard() {
+    if (staff()) return '';
+    var items = attentionItems();
+    if (!items.length) return '<div class="card attn-card calm"><h2>Needs your attention</h2><p class="pad muted" style="margin:0">Nothing is waiting on you. HazPack will let you know here when something is.</p></div>';
+    return '<div class="card attn-card"><h2>Needs your attention <span class="cnt">' + items.length + '</span></h2><ul class="list">' + items.map(function (it) {
+      return '<li><div class="t"><b>' + it[0] + '</b><span>' + it[1] + '</span></div><span class="acts">' + it[2] + '</span></li>';
+    }).join('') + '</ul></div>';
+  }
+  /* The late-fee tier the payment terms allow today: none within 15 days of the invoice date, 1.5% from day 16, 2.0% from day 31.
+     Nothing is charged automatically: staff add it (Invoices to chase, or "+ Late fee" in the editor) and send the updated invoice. */
+  function lateTier(x) { var age = -daysTo(x.date); return age >= 31 ? '2.0' : age >= 16 ? '1.5' : ''; }
+  function payInfoHtml() {
+    var mail = '<a href="mailto:' + ACCOUNTS_EMAIL + '">' + ACCOUNTS_EMAIL + '</a>';
+    return '<div class="payinfo"><div class="pi-col"><h3>Pay by ACH or bank transfer</h3><p>This is the preferred way to pay. The bank details are printed on each invoice, so open the invoice to see them. If an invoice does not show them, email ' + mail + ' and HazPack will send them.</p>' +
+      '<p>Send your remittance to ' + mail + ' with the invoice number.</p>' +
+      '<p>Questions about an invoice: James Whitty, <a href="tel:+13104253712">+1 (310) 425-3712</a>, Mon–Fri, 9am–5pm Pacific.</p></div>' +
+      '<div class="pi-col"><h3>Payment terms</h3><table class="pi-terms"><tbody><tr><th scope="row">Within 15 days of the invoice date</th><td>No late fee</td></tr><tr><th scope="row">Days 16 to 30</th><td>1.5% late fee</td></tr><tr><th scope="row">Day 31 onwards</th><td>2.0% late fee</td></tr></tbody></table>' +
+      '<p class="muted">Late fees are applied to the invoice subtotal. Disputes must be raised in writing within 7 days of receiving the invoice.</p></div></div>';
+  }
   function invoicesView() {
     var list = clientInvoices().sort(function (a, b) { return b.date.localeCompare(a.date); }), out = 0, paid = 0, od = 0;
     list.forEach(function (x) { var t = docTotal(x); if (x.status === 'Paid') paid += t; else { out += t; if (isOverdue(x)) od++; } });
     var rows = list.map(function (x) {
       var f = S.org.files.filter(function (y) { return y.id === x.fileId; })[0], st = x.status === 'Paid' ? ['Paid', 'ok'] : isOverdue(x) ? ['Overdue', 'bad'] : ['Due', 'warn'];
-      return '<tr><td class="mono"><b>' + esc(x.docNum) + '</b></td><td class="mono">' + esc(jnId(x.jobId)) + '</td><td>' + mdy(x.date) + '</td><td>' + money(docTotal(x)) + '</td><td>' + mdy(dueOf(x)) + '</td><td><span class="pill ' + st[1] + '">' + st[0] + '</span></td><td>' + (f ? actions(f) : '') + '</td></tr>';
+      return '<tr><td class="mono"><b>' + esc(x.docNum) + '</b></td><td class="mono">' + esc(jnId(x.jobId)) + '</td><td>' + dOn(x.date) + '</td><td>' + money(docTotal(x)) + '</td><td>' + dOn(dueOf(x)) + '</td><td><span class="pill ' + st[1] + '">' + st[0] + '</span>' + (x.late && x.status !== 'Paid' ? '<span class="late-note">' + lateRate(x.late).toFixed(1) + '% late fee applies</span>' : '') + '</td><td>' + (f ? actions(f) : '') + '</td></tr>';
     }).join('');
     return '<div class="tools"><button type="button" class="btn ghost sm" data-act="stmtOpen">Statement of account</button></div><div class="stats"><div class="card stat cf' + (od ? ' attn' : '') + '"><span class="k">Outstanding</span><span class="v">' + money(out) + '</span><span class="s">' + (od ? od + ' past the due date' : 'nothing past due') + '</span></div><div class="card stat cf"><span class="k">Paid</span><span class="v">' + money(paid) + '</span><span class="s">marked paid by HazPack</span></div><div class="card stat cf"><span class="k">Invoices</span><span class="v">' + list.length + '</span><span class="s">' + (showWho() ? 'across your team' : 'on your jobs') + '</span></div></div>' +
+      (out ? '<div class="card"><h2>How to pay</h2><div class="pad">' + payInfoHtml() + '</div></div>' : '') +
       '<div class="card">' + (list.length ? '<div class="tbl-wrap"><table><thead><tr><th>Invoice</th><th>Job</th><th>Date</th><th>Amount</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' : emptyS('No invoices yet', 'Invoices HazPack sends for your jobs appear here with the amount and due date.', '')) + '</div>';
   }
 
@@ -2073,12 +2141,16 @@
         '<button type="button" class="btn sm" data-act="acceptOrg" data-org="' + o.id + '" data-id="' + j.id + '">Accept</button><button type="button" class="btn ghost sm" data-act="openOrg" data-org="' + o.id + '" data-job="' + j.id + '">Open</button>');
     }).join('');
     var fixSorted = n.fix.slice().sort(function (a, b) { return (b[1].fixReply ? 1 : 0) - (a[1].fixReply ? 1 : 0); });
-    var fixLi = fixSorted.map(function (p) { var r = p[1].fixReply; return li('<span class="mono">' + p[1].id + '</span> · ' + esc(p[0].name) + (r ? ' <span class="pill info">Correction received</span>' : ''), r ? esc(r.by) + ' responded ' + fmtS(new Date(r.date)) + ' · ' + esc(p[1].fixNote || 'Needs a correction') : esc(p[1].fixNote || 'Needs a correction'), '<button type="button" class="btn ' + (r ? '' : 'ghost ') + 'sm" data-act="openOrg" data-org="' + p[0].id + '" data-job="' + p[1].id + '">' + (r ? 'Review' : 'Open') + '</button>'); }).join('');
+    var fixLi = fixSorted.map(function (p) { var r = p[1].fixReply; return li('<span class="mono">' + esc(jn(p[1])) + '</span> · ' + esc(p[0].name) + (r ? ' <span class="pill info">Correction received</span>' : ''), r ? esc(r.by) + ' responded ' + fmtS(new Date(r.date)) + ' · ' + esc(p[1].fixNote || 'Needs a correction') : esc(p[1].fixNote || 'Needs a correction'), '<button type="button" class="btn ' + (r ? '' : 'ghost ') + 'sm" data-act="openOrg" data-org="' + p[0].id + '" data-job="' + p[1].id + '">' + (r ? 'Review' : 'Open') + '</button>'); }).join('');
     var fixIn = n.fix.filter(function (p) { return p[1].fixReply; }).length;
-    var docLi = function (x, tag) { return li('<span class="mono">' + esc(x.docNum) + '</span> · ' + esc(docOrgName(x)), money(docTotal(x)) + (x.type === 'Invoice' ? ' · due ' + mdy(dueOf(x)) : ' · quote of ' + mdy(x.date)) + (tag ? ' · ' + tag : ''), '<button type="button" class="btn ghost sm" data-act="docOpen" data-id="' + x.id + '">Open</button>'); };
-    var invLi = n.od.map(function (x) { return docLi(x, 'overdue ' + (-daysTo(dueOf(x))) + ' days'); }).join('') + n.dueSoon.map(function (x) { return docLi(x, 'due in ' + daysTo(dueOf(x)) + ' days'); }).join('');
+    var docLi = function (x, tag) { return li('<span class="mono">' + esc(x.docNum) + '</span> · ' + esc(docOrgName(x)), money(docTotal(x)) + (x.type === 'Invoice' ? ' · due ' + dOn(dueOf(x)) : ' · quote of ' + dOn(x.date)) + (tag ? ' · ' + tag : ''), '<button type="button" class="btn ghost sm" data-act="docOpen" data-id="' + x.id + '">Open</button>'); };
+    var invLi = n.od.map(function (x) {
+      var tier = lateTier(x), has = x.late ? lateRate(x.late).toFixed(1) + '% late fee added' : '';
+      var btn = !x.late && tier ? '<button type="button" class="btn sm" data-act="docLate" data-id="' + x.id + '">Add ' + tier + '% late fee</button>' : '';
+      return li('<span class="mono">' + esc(x.docNum) + '</span> · ' + esc(docOrgName(x)), money(docTotal(x)) + ' · due ' + dOn(dueOf(x)) + ' · overdue ' + (-daysTo(dueOf(x))) + ' days' + (has ? ' · ' + has : ''), btn + '<button type="button" class="btn ghost sm" data-act="docOpen" data-id="' + x.id + '">Open</button>');
+    }).join('') + n.dueSoon.map(function (x) { return docLi(x, 'due in ' + daysTo(dueOf(x)) + ' days'); }).join('');
     var qLi = n.qs.map(function (x) { return docLi(x, ''); }).join('');
-    var soonLi = n.soon.map(function (p) { var dd = daysTo(p[1].req); return li('<span class="mono">' + p[1].id + '</span> · ' + esc(p[0].name), esc(p[1].item) + ' · required by ' + fmt(isoDate(p[1].req)) + (dd < 0 ? ' (late)' : dd === 0 ? ' (today)' : ' (' + dd + (dd === 1 ? ' day' : ' days') + ')'), '<button type="button" class="btn ghost sm" data-act="openOrg" data-org="' + p[0].id + '" data-job="' + p[1].id + '">Open</button>'); }).join('');
+    var soonLi = n.soon.map(function (p) { var dd = daysTo(p[1].req); return li('<span class="mono">' + esc(jn(p[1])) + '</span> · ' + esc(p[0].name), esc(p[1].item) + ' · required by ' + fmt(isoDate(p[1].req)) + (dd < 0 ? ' (late)' : dd === 0 ? ' (today)' : ' (' + dd + (dd === 1 ? ' day' : ' days') + ')'), '<button type="button" class="btn ghost sm" data-act="openOrg" data-org="' + p[0].id + '" data-job="' + p[1].id + '">Open</button>'); }).join('');
     var acts = []; Object.keys(ORGS).forEach(function (k) { ORGS[k].notifs.forEach(function (x) { if (x.to === 'staff') acts.push([ORGS[k], x]); }); }); acts.sort(function (a, b) { return b[1].date - a[1].date; });
     var actLi = acts.slice(0, 5).map(function (a) { return logRow(clientText(a[1].text), a[0].name, a[1].date); }).join('');
     var card = function (title, html, empty) { return '<div class="card"><h2>' + title + '</h2><ul class="list">' + (html || none(empty)) + '</ul></div>'; };
@@ -2117,7 +2189,7 @@
     var list = quotesWaiting().filter(function (q) { return !q.jobId; }); if (!list.length) return '';
     return '<div class="card"><h2>Quotes waiting for your approval</h2><ul class="list">' + list.map(function (q) {
       var what = q.lines.slice(0, 3).map(function (l) { return l.label; }).join(', ') + (q.lines.length > 3 ? ' and more' : '');
-      return '<li><div class="t"><b><span class="mono">' + esc(q.docNum) + '</span> · ' + money(docTotal(q)) + '</b><span>' + esc(what) + ' · sent ' + mdy(q.date) + ' · accepting opens a new job request</span></div>' +
+      return '<li><div class="t"><b><span class="mono">' + esc(q.docNum) + '</span> · ' + money(docTotal(q)) + '</b><span>' + esc(what) + ' · sent ' + dOn(q.date) + ' · accepting opens a new job request</span></div>' +
         '<button type="button" class="btn sm" data-act="quoteAccept" data-id="' + q.fileId + '">Accept quote</button><button type="button" class="btn ghost sm" data-act="quoteDecline" data-id="' + q.fileId + '">Decline</button><button type="button" class="btn ghost sm" data-act="view" data-id="' + q.fileId + '">View</button></li>';
     }).join('') + '</ul></div>';
   }
@@ -2178,7 +2250,7 @@
   /* Staged progress bar (21st.dev pick 22): one segment per job step, with the current step named */
   function stageOf(j) {
     var n = j.steps.length, d = j.pending ? 0 : Math.min(j.done, n), cur = j.pending || d >= n ? -1 : d;
-    var label = j.pending ? 'Waiting to be accepted' : d >= n ? 'All steps done' : (j.fix ? 'Correction: ' : 'Now: ') + j.steps[d];
+    var label = j.pending ? 'Waiting to be accepted' : d >= n ? 'All steps done' : (j.fix ? 'On hold until the correction is resolved' : 'Now: ' + j.steps[d]);
     return { n: n, d: d, cur: cur, label: label, cls: function (i) { return i < d ? 'd' : i === cur ? (j.fix ? 'x' : 'c') : ''; } };
   }
   function progBar(j) {
@@ -2289,7 +2361,7 @@
     var o = S.org, a = pt(j.from), b = pt(j.to), ok = routeOf(j), s = jobStatus(j), r = repOf2(o, j.rep);
     var fact = function (k, v) { return '<div class="fact"><span>' + k + '</span><b>' + v + '</b></div>'; };
     var pr = priorityOf(j), cur = !j.pending && isOpen(j) ? j.steps[j.done] : '';
-    var head = '<div class="ws-head"><div class="wh1"><button type="button" class="btn ghost sm" data-act="backList">&larr; All jobs</button><h2 class="mono">' + esc(jn(j)) + '</h2><span class="pill ' + s[1] + '">' + s[0] + '</span>' + priChip(j) + '<span class="ws-item">' + esc(j.item) + '</span></div>' +
+    var head = '<div class="ws-head"><div class="wh1"><button type="button" class="btn ghost sm" data-act="backList">&larr; All jobs</button><h2 class="mono">' + esc(jn(j)) + '</h2>' + hpLine(j) + '<span class="pill ' + s[1] + '">' + s[0] + '</span>' + priChip(j) + '<span class="ws-item">' + esc(j.item) + '</span></div>' +
       '<div class="wh2"><label class="mini-l">Owner<select id="owner" class="mini"><option value="">Unassigned</option>' + OWNERS.map(function (n) { return '<option' + (j.owner === n ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label>' +
       '<label class="mini-l">Priority<select id="prio" class="mini"><option value="">Auto' + (pr && !j.pri ? ' (' + pr[0] + ')' : '') + '</option>' + ['Urgent', 'High', 'Normal', 'Low'].map(function (n) { return '<option' + (j.pri === n ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label>' +
       '</div></div>';
@@ -2433,7 +2505,7 @@
     if (it.k === 'job') { var j = it.j, s = jobStatus(j); return { name: jn(j), chip: [s[0], s[0] === 'Completed' ? 'done' : s[1]], sub: j.item.split(/[,(]/)[0].trim() + ' · ' + fromText(j) + (j.to ? ' to ' + j.to : j.toText ? ' to ' + j.toText : ''), prog: progOf(j) }; }
     if (it.k === 'file') { var f = it.f; return { name: f.name, chip: [ftype(f.type)[0], 'done'], sub: (f.note ? f.note + ' · ' : '') + fmtS(f.date) }; } /* files are only shown inside their job's folder, so no job number here */
     var x = it.x;
-    if (it.k === 'inv') return { name: x.docNum, chip: x.status === 'Paid' ? ['Paid', 'ok'] : isOverdue(x) ? ['Overdue', 'bad'] : ['Due', 'warn'], sub: money(docTotal(x)) + ' · due ' + mdy(dueOf(x)) };
+    if (it.k === 'inv') return { name: x.docNum, chip: x.status === 'Paid' ? ['Paid', 'ok'] : isOverdue(x) ? ['Overdue', 'bad'] : ['Due', 'warn'], sub: money(docTotal(x)) + ' · due ' + dOn(dueOf(x)) };
     return { name: x.docNum, chip: ['Waiting', 'warn'], sub: money(docTotal(x)) + ' · ' + (x.jobId ? jnId(x.jobId) : 'no job yet') };
   }
   function cmItemBtn(it, sel, style) {
@@ -2577,7 +2649,7 @@
       return head('File', esc(f.name), true, '', '') + '<div class="cm-sb">' + body + '</div>' + foot((canView ? '<button type="button" class="btn sm" data-act="view" data-id="' + f.id + '">View</button>' : '') + '<button type="button" class="btn sm ghost" data-act="dl" data-id="' + f.id + '">Download</button>' + jobBtn(f.job, false));
     }
     var x = it.x, inv = it.k === 'inv', stt = inv ? (x.status === 'Paid' ? ['Paid', 'ok'] : isOverdue(x) ? ['Overdue', 'bad'] : ['Due', 'warn']) : ['Waiting for approval', 'warn'];
-    body = row('Amount', money(docTotal(x))) + row('Date', mdy(x.date)) + (inv ? row('Due', mdy(dueOf(x))) : '') + row('Job', x.jobId ? '<span class="mono">' + esc(jnId(x.jobId)) + '</span>' : '<span class="muted">No job yet</span>') +
+    body = row('Amount', money(docTotal(x))) + row('Date', dOn(x.date)) + (inv ? row('Due', dOn(dueOf(x))) : '') + row('Job', x.jobId ? '<span class="mono">' + esc(jnId(x.jobId)) + '</span>' : '<span class="muted">No job yet</span>') +
       (cl ? '' : row('Bill to', esc(x.name || x.company || '—')) + row('Client copy', x.fileId ? 'Sent' : 'Not sent'));
     var btns;
     if (!cl) btns = '<button type="button" class="btn sm" data-act="docOpen" data-id="' + x.id + '">Open in Billing</button>' + jobBtn(x.jobId, false);
@@ -2873,7 +2945,7 @@
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private window */ } }
   S.railMin = lsGet('hp-rail-min') === '1'; S.recOpen = lsGet('hp-rec-closed') !== '1';
-  S.fs = 'all'; S.fm = 'all'; S.trOpen = {}; S.diffOff = {};
+  S.fs = 'all'; S.fm = 'all'; S.trOpen = {}; S.diffOn = {};
 
   /* ---------- 14 Sidebar nav ---------- */
   var NAV_IC = { staffhome: 'home', dashboard: 'dash', jobs: 'jobs', files: 'files', invoices: 'inv', team: 'team', billing: 'bill', clients: 'clients' };
@@ -2885,9 +2957,9 @@
     var meName = staff() ? staffName() : S.rep.name, meSub = staff() ? 'Viewing ' + o.name : S.rep.title + (S.rep.admin ? ' · Admin' : '');
     var cur = function (v) { return S.view === v || (v === 'billing' && S.view === 'doc'); };
     var ni = function (attrs, icon, label, extra, on) { return '<button type="button" class="ni"' + attrs + (on ? ' aria-current="page"' : '') + ' title="' + esc(label) + '">' + ico(icon) + '<span class="nl">' + esc(label) + '</span>' + (extra || '') + '</button>'; };
-    var recent = vis().slice().sort(function (a, b) { return (b.ev.length ? b.ev[b.ev.length - 1][0] : b.start) - (a.ev.length ? a.ev[a.ev.length - 1][0] : a.start); }).slice(0, 7);
+    var recent = vis().slice().sort(function (a, b) { var pa = waitsOnClient(a), pb = waitsOnClient(b); if (pa !== pb) return pa ? -1 : 1; return (b.ev.length ? b.ev[b.ev.length - 1][0] : b.start) - (a.ev.length ? a.ev[a.ev.length - 1][0] : a.start); }).slice(0, 7);
     var recHtml = '<div class="rsec"><div class="rsec-h"><button type="button" class="rsec-t" data-act="recToggle" aria-expanded="' + S.recOpen + '">' + ico('chev', 'cv') + 'Recent jobs</button><button type="button" class="iconbtn" data-act="recSearch" title="Search jobs" aria-label="Search jobs">' + ico('search') + '</button></div>' +
-      (S.recOpen ? '<div class="rlist' + (S.recAnim ? ' anim' : '') + '">' + recent.map(function (j) { var s = jobStatus(j); return '<button type="button" class="ni rj" data-act="job" data-id="' + j.id + '"' + (S.view === 'jobs' && S.mobileDetail && S.job === j.id ? ' aria-current="page"' : '') + ' title="' + esc(jn(j) + ' · ' + s[0]) + '"><i class="sdot ' + STATUS_DOT[s[0]] + '"></i><span class="nl">' + esc(jn(j)) + '</span><span class="rj-s">' + esc(j.item) + '</span></button>'; }).join('') + '</div>' : '') + '</div>';
+      (S.recOpen ? '<div class="rlist' + (S.recAnim ? ' anim' : '') + '">' + recent.map(function (j) { var s = jobStatus(j); return '<button type="button" class="ni rj" data-act="job" data-id="' + j.id + '"' + (S.view === 'jobs' && S.mobileDetail && S.job === j.id ? ' aria-current="page"' : '') + ' title="' + esc(jn(j) + ' · ' + s[0]) + '"><i class="sdot ' + STATUS_DOT[s[0]] + '"></i><span class="nl">' + esc(jn(j)) + '</span><span class="rj-s"><b class="rj-st ' + STATUS_DOT[s[0]] + '">' + esc(s[0]) + '</b> · ' + esc(j.item) + '</span></button>'; }).join('') + '</div>' : '') + '</div>';
     return '<aside class="rail rail2' + (S.railMin ? ' min' : '') + '">' +
       '<div class="r2-top"><div class="brand"><img class="logo logo-l" src="' + LOGO_L + '" alt="HazPack Compliance"><img class="logo logo-d" src="' + LOGO_D + '" alt="" aria-hidden="true"><img class="logo-mark" src="/assets/favicon.svg" alt="HazPack"></div><span class="r2-btns"><button type="button" class="iconbtn" data-act="railMin" aria-label="' + (S.railMin ? 'Expand' : 'Collapse') + ' sidebar" title="' + (S.railMin ? 'Expand' : 'Collapse') + ' sidebar">' + ico('panel') + '</button></span></div>' +
       '<div class="r2-org" title="' + esc(o.name) + '"><span class="oav">' + esc(initials(o.name).slice(0, 2)) + '</span><span class="nl"><b>' + esc(o.name) + '</b><span>' + vis().length + ' ' + (vis().length === 1 ? 'job' : 'jobs') + (staff() || S.rep.admin ? ' across your team' : ' yours') + '</span></span></div>' +
@@ -3003,7 +3075,7 @@
   function diffOf(j) { return j.fix ? (j.fixDiff || DEMO_DIFF[j.id] || null) : null; }
   function diffCard(j) {
     var d = diffOf(j); if (!d) return '';
-    var ch = d.rows.filter(function (r) { return r.length > 2; }), on = ch.filter(function (r) { return !S.diffOff[j.id + r[0]]; });
+    var ch = d.rows.filter(function (r) { return r.length > 2; }), on = ch.filter(function (r) { return !!S.diffOn[j.id + r[0]]; });
     if (staff()) {
       var ro = d.rows.map(function (r) { return r.length < 3 ? '<tr><td class="muted">' + esc(r[0]) + '</td><td colspan="2">' + esc(r[1]) + '</td></tr>' : '<tr class="dif del ro"><td>' + esc(r[0]) + '</td><td colspan="2"><span class="dv">' + esc(r[1]) + '</span></td></tr><tr class="dif add ro"><td></td><td colspan="2"><span class="dv">' + esc(r[2]) + '</span></td></tr>'; }).join('');
       return '<div class="pad" style="padding-bottom:0"><div class="dtbl"><div class="dtbl-h"><b>' + esc(d.title || 'Proposed correction') + '</b><span class="pill bad">Waiting on the client</span></div><table><thead><tr><th>Field</th><th colspan="2">Value</th></tr></thead><tbody>' + ro + '</tbody></table>' +
@@ -3011,7 +3083,7 @@
     }
     var body = d.rows.map(function (r) {
       if (r.length < 3) return '<tr><td class="muted">' + esc(r[0]) + '</td><td colspan="2">' + esc(r[1]) + '</td></tr>';
-      var off = !!S.diffOff[j.id + r[0]], box = '<span class="dbox' + (off ? '' : ' on') + '">' + (off ? '' : ico('check')) + '</span>';
+      var off = !S.diffOn[j.id + r[0]], box = '<button type="button" class="dbox' + (off ? '' : ' on') + '" data-act="diffRow" data-k="' + esc(j.id + r[0]) + '" role="checkbox" aria-checked="' + !off + '" aria-label="' + esc('I checked ' + r[0] + ': ' + r[2]) + '">' + (off ? '' : ico('check')) + '</button>';
       return '<tr class="dif del' + (off ? ' off' : '') + '" data-act="diffRow" data-k="' + esc(j.id + r[0]) + '"><td>' + esc(r[0]) + '</td><td><span class="dv">' + esc(r[1]) + '</span></td><td class="dck">' + box + '</td></tr>' +
         '<tr class="dif add' + (off ? ' off' : '') + '" data-act="diffRow" data-k="' + esc(j.id + r[0]) + '"><td></td><td><span class="dv">' + esc(r[2]) + '</span></td><td></td></tr>';
     }).join('');
@@ -3244,7 +3316,7 @@
       case 'fstat': flipBefore(); S.fs = ds.s; render(); return true;
       case 'fclear': flipBefore(); S.fs = 'all'; S.fm = 'all'; S.fp = 'all'; S.q = ''; S.sc = ''; S.so = ''; render(); return true;
       case 'trToggle': S.trOpen[ds.k] = !S.trOpen[ds.k]; var el = document.querySelector('.tr-h[data-k="' + ds.k + '"]'); if (el) { el.parentNode.classList.toggle('open', S.trOpen[ds.k]); el.setAttribute('aria-expanded', String(S.trOpen[ds.k])); } return true;
-      case 'diffRow': S.diffOff[ds.k] = !S.diffOff[ds.k]; render(); return true;
+      case 'diffRow': S.diffOn[ds.k] = !S.diffOn[ds.k]; render(); return true;
       case 'diffApply': case 'fixSend': fixSend(ds.id); return true;
     }
     return false;
@@ -3377,9 +3449,10 @@
       var holder = el.closest('.stat, .statline > *'), lab = holder ? (holder.querySelector('.k, span:not(.v)') || {}).textContent || '' : '';
       var key = S.view + '|' + (S.org ? S.org.id : '') + '|' + lab.trim() + '|' + Array.prototype.indexOf.call(el.parentNode.parentNode.children, el.parentNode);
       var prev = NUM[key]; NUM[key] = text;
-      if (prev === text || numReduce.matches) return;
-      var from = prev == null ? text.replace(/\d/g, '0') : prev;
-      el.dataset.rolled = '1'; el.setAttribute('aria-label', text);
+      /* First sight shows the real figure (a count rolling up from 0 reads as "nothing" at a glance); only changes roll. */
+      if (prev == null || prev === text || numReduce.matches) return;
+      var from = prev;
+      el.dataset.rolled = '1';
       var a = from.split(''), b = text.split('');
       while (a.length < b.length) a.unshift(/\d/.test(b[b.length - a.length - 1]) ? '0' : b[b.length - a.length - 1]);
       var html = '';
@@ -3388,7 +3461,8 @@
         var start = /\d/.test(a[a.length - b.length + i]) ? +a[a.length - b.length + i] : 0;
         html += '<span class="nr-d" data-to="' + ch + '" style="--d:' + start + ';--delay:' + (i * 35) + 'ms"><span>0<br>1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9</span></span>';
       });
-      el.innerHTML = '<span class="nr" aria-hidden="true">' + html + '</span>';
+      /* The reel is hidden from assistive tech; the real value sits beside it as text (an aria-label on a plain span is often not read). */
+      el.innerHTML = '<span class="sr-only">' + esc(text) + '</span><span class="nr" aria-hidden="true">' + html + '</span>';
       el.getBoundingClientRect();
       requestAnimationFrame(function () { el.querySelectorAll('.nr-d').forEach(function (d) { d.classList.add('go'); d.style.setProperty('--d', d.dataset.to); }); });
     });
@@ -3419,8 +3493,8 @@
       y += t.el.offsetHeight + gap;
     }
   }
-  toast = function (msg) {
-    var box = toastBox(), el = document.createElement('div'), bad = /could not|failed|error|incorrect|too many|not allowed|can't|cannot/i.test(msg);
+  toast = function (msg, kind) {
+    var box = toastBox(), el = document.createElement('div'), bad = kind === 'bad' || (kind !== 'ok' && /could not|failed|error|incorrect|too many|not allowed|can't|cannot/i.test(msg));
     el.className = 'tst' + (bad ? ' bad' : '');
     el.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (bad ? '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/>' : '<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.6 2.6L16 9.5"/>') + '</svg><span></span><button type="button" class="tx" aria-label="Dismiss">×</button>';
     el.querySelector('span').textContent = msg;
@@ -3447,9 +3521,11 @@
     document.body.classList.toggle('sheet-on', !!on);
     if (!on) { SH.was = false; return; }
     var el = document.createElement('div'); el.id = 'jsheet';
-    el.innerHTML = '<div class="sh-veil" data-act="sheetClose"></div><div class="sh" role="dialog" aria-modal="true" aria-label="Job ' + esc(jn(getJob(S.job))) + '"><div class="sh-grab" aria-hidden="true"><i></i></div><div class="sh-body">' + detail(getJob(S.job)) + '</div></div>';
-    if (!SH.was) el.classList.add('enter');
+    el.innerHTML = '<div class="sh-veil" data-act="sheetClose" aria-hidden="true"></div><div class="sh" role="dialog" aria-modal="true" aria-label="Job ' + esc(jn(getJob(S.job))) + '"><div class="sh-grab" aria-hidden="true"><i></i></div><div class="sh-head"><button type="button" class="sh-close" data-act="sheetClose"><span aria-hidden="true">&lsaquo;</span> Jobs</button></div><div class="sh-body">' + detail(getJob(S.job)) + '</div></div>';
+    var first = !SH.was;
+    if (first) el.classList.add('enter');
     document.body.appendChild(el);
+    if (first) { var cb = el.querySelector('.sh-close'); if (cb) cb.focus({ preventScroll: true }); }
     el.querySelector('.sh-body').scrollTop = SH.was ? keep : 0;
     SH.was = true;
     var sh = el.querySelector('.sh'), body = el.querySelector('.sh-body');
@@ -3512,29 +3588,59 @@
         '<div class="dtbl-f"><span class="muted">' + (r ? 'Check it, then resolve so the job can carry on.' : 'The client has been told. You will get an alert when they respond.') + '</span><button type="button" class="btn sm' + (r ? '' : ' ghost') + '" data-act="fixOff" data-id="' + j.id + '">' + (r ? 'Accept and resolve' : 'Resolve anyway') + '</button></div></div></div>';
     }
     if (r) {
-      return '<div class="pad" style="padding-bottom:0"><div class="alert fx-sent"><b>Correction sent.</b> You sent it on ' + fmt(new Date(r.date)) + '. HazPack is checking it and will clear the job once it is right.' +
+      return '<div class="pad" style="padding-bottom:0"><div class="alert fx-sent"><b>Correction sent.</b> You sent it on ' + fmt(new Date(r.date)) + '. HazPack is checking it and will clear the job once it is right. You get a notification here when the correction is resolved, or a message if anything else is needed.' +
         (r.changes && r.changes.length ? ' You confirmed: ' + r.changes.map(function (x) { return esc(x[0]) + ' ' + esc(x[2]); }).join('; ') + '.' : '') +
         (r.files && r.files.length ? ' Files: ' + fileLinks(r.files) + '.' : '') +
         ' <button type="button" class="linkbtn" data-act="upload" data-job="' + j.id + '">Send another file</button></div></div>';
     }
-    var on = ch.filter(function (x) { return !S.diffOff[j.id + x[0]]; });
+    var on = ch.filter(function (x) { return !!S.diffOn[j.id + x[0]]; });
     var body = d ? d.rows.map(function (x) {
       if (x.length < 3) return '<tr><td class="muted">' + esc(x[0]) + '</td><td colspan="2">' + esc(x[1]) + '</td></tr>';
-      var off = !!S.diffOff[j.id + x[0]], box = '<span class="dbox' + (off ? '' : ' on') + '">' + (off ? '' : ico('check')) + '</span>';
+      var off = !S.diffOn[j.id + x[0]], box = '<button type="button" class="dbox' + (off ? '' : ' on') + '" data-act="diffRow" data-k="' + esc(j.id + x[0]) + '" role="checkbox" aria-checked="' + !off + '" aria-label="' + esc('I checked ' + x[0] + ': ' + x[2]) + '">' + (off ? '' : ico('check')) + '</button>';
       return '<tr class="dif del' + (off ? ' off' : '') + '" data-act="diffRow" data-k="' + esc(j.id + x[0]) + '"><td>' + esc(x[0]) + '</td><td><span class="dv">' + esc(x[1]) + '</span></td><td class="dck">' + box + '</td></tr>' +
         '<tr class="dif add' + (off ? ' off' : '') + '" data-act="diffRow" data-k="' + esc(j.id + x[0]) + '"><td></td><td><span class="dv">' + esc(x[2]) + '</span></td><td></td></tr>';
     }).join('') : '';
     return '<div class="pad" style="padding-bottom:0"><div class="alert"><b>Action needed.</b> ' + note + ' This job cannot be cleared to ship until it is resolved.</div></div>' +
-      '<div class="pad" style="padding-bottom:0"><div class="dtbl fx">' + head('<span class="muted">' + (ch.length ? 'Tick the changes that are right' : 'Tell HazPack what you fixed') + '</span>') +
+      '<div class="pad" style="padding-bottom:0"><div class="dtbl fx">' + head('') + fixSteps(ch.length) +
       (body ? '<table><thead><tr><th>Field</th><th>Value</th><th></th></tr></thead><tbody>' + body + '</tbody></table>' : '') +
-      '<div class="fx-form"><label class="f" for="fixtext">' + (ch.length ? 'Anything else HazPack should know (optional)' : 'What did you correct?') + '<textarea id="fixtext" rows="2" placeholder="For example: the correct net quantity is 1.0 kg; the new declaration is attached."></textarea></label></div>' +
-      '<div class="dtbl-f"><button type="button" class="btn sm ghost" data-act="upload" data-job="' + j.id + '">Upload a corrected file</button><button type="button" class="btn sm" data-act="fixSend" data-id="' + j.id + '">' + (ch.length ? 'Send ' + on.length + (on.length === 1 ? ' change' : ' changes') + ' to HazPack' : 'Send to HazPack') + '</button></div></div></div>';
+      '<div class="fx-form"><label class="f" for="fixtext">' + (ch.length ? 'If the package says something else, write it here' : 'What did you correct?') + '<textarea id="fixtext" data-job="' + j.id + '" rows="2" placeholder="' + (ch.length ? 'For example: the package is marked 1.1 kg, not 1.0 kg.' : 'For example: relabelled the box and attached the new declaration.') + '">' + esc((S.fixText || {})[j.id] || '') + '</textarea></label></div>' +
+      '<div class="dtbl-f"><button type="button" class="linkbtn fx-up" data-act="upload" data-job="' + j.id + '">' + (ch.length ? 'Upload a file instead' : 'Upload the corrected file') + '</button><span class="fx-need" id="fxNeed-' + j.id + '" aria-live="polite">' + (fixReady(j, on.length) ? '' : (ch.length ? 'Tick the changes you checked, or write what you corrected, to send.' : 'Write what you corrected, or upload the corrected file, to send.')) + '</span>' +
+      '<button type="button" class="btn sm" data-act="fixSend" data-id="' + j.id + '" id="fxSend-' + j.id + '" aria-describedby="fxNeed-' + j.id + '"' + (fixReady(j, on.length) ? '' : ' aria-disabled="true"') + '>' + (on.length ? 'Send ' + on.length + (on.length === 1 ? ' change' : ' changes') + ' to HazPack' : 'Send to HazPack') + '</button></div></div></div>';
   }
+  /* One plain sequence for a non-specialist: look at the package, tick what matches, say what does not, send. */
+  function fixSteps(nChanges) {
+    var steps = nChanges ? [
+      'For each crossed-out value below, look at what the package and its marks actually say.',
+      'If the package shows the new value (the line under it), tick that row.',
+      'If it shows something else, write what it says in the box below.',
+      'Send it to HazPack. Only upload a file if HazPack asked you for one.'
+    ] : [
+      'Fix what is described above.',
+      'Write what you corrected in the box below, or upload the corrected file.',
+      'Send it to HazPack.'
+    ];
+    return '<ol class="fx-steps">' + steps.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ol>';
+  }
+  function fixReady(j, ticked) { return ticked > 0 || !!((S.fixText || {})[j.id] || '').trim(); }
+  /* Typing a note keeps it across re-renders (ticking a box redraws the panel) and switches Send to ready. */
+  document.addEventListener('input', function (e) {
+    var ta = e.target; if (ta.id !== 'fixtext' || !ta.dataset.job) return;
+    (S.fixText = S.fixText || {})[ta.dataset.job] = ta.value;
+    var j = getJob(ta.dataset.job), btn = document.getElementById('fxSend-' + ta.dataset.job), need = document.getElementById('fxNeed-' + ta.dataset.job); if (!j || !btn) return;
+    var ticked = document.querySelectorAll('.dtbl.fx .dbox[aria-checked="true"]').length, ok = fixReady(j, ticked);
+    if (ok) { btn.removeAttribute('aria-disabled'); if (need) { need.textContent = ''; need.classList.remove('err'); } } else btn.setAttribute('aria-disabled', 'true');
+  });
   function fixSend(id) {
     var j = getJob(id), d = j && (j.fixDiff || (typeof DEMO_DIFF !== 'undefined' ? DEMO_DIFF[j.id] : null)), ta = document.getElementById('fixtext'), text = ta ? ta.value.trim() : '';
-    var keep = d ? d.rows.filter(function (x) { return x.length > 2 && !S.diffOff[j.id + x[0]]; }).map(function (x) { return x[0]; }) : [];
-    if (!text && !keep.length) { toast('Tick a change or write what you corrected first.'); if (ta) ta.focus(); return; }
-    clientAct({ action: 'submitFix', jobId: id, keep: keep, text: text }, function () { toast('Sent to HazPack. They will check it and clear the job.'); });
+    var keep = d ? d.rows.filter(function (x) { return x.length > 2 && !!S.diffOn[j.id + x[0]]; }).map(function (x) { return x[0]; }) : [];
+    if (!text && !keep.length) {
+      /* Not sent: say so right next to the button, in red, and put the cursor where the answer goes. */
+      var need = document.getElementById('fxNeed-' + id);
+      if (need) { need.textContent = 'Nothing was sent. ' + (d ? 'Tick the changes you checked against the package, or write what you corrected.' : 'Write what you corrected, or upload the corrected file.'); need.classList.add('err'); }
+      var first = document.querySelector('.dtbl.fx .dbox') || ta; if (first) first.focus();
+      return;
+    }
+    clientAct({ action: 'submitFix', jobId: id, keep: keep, text: text }, function () { if (S.fixText) delete S.fixText[id]; toast('Sent to HazPack. They will check it and clear the job.', 'ok'); });
   }
 
   /* staff bell: client activity across every company */

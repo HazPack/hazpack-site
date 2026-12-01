@@ -1,6 +1,6 @@
 /* Design ideas (local sandbox). Loaded after portal.css. Patterns from beautifului.dev: 06, 11, 13, 14, 16. */
 :root { --violet:#6b4fd8; --violet-soft:#ece8fc; --dotgrid:rgba(24,49,82,.14); --ease:cubic-bezier(.2,.8,.2,1); }
-:root { --violet:#a993ff; --violet-soft:#241c45; --dotgrid:rgba(168,190,222,.13); }
+:root[data-theme="dark"] { --violet:#a993ff; --violet-soft:#241c45; --dotgrid:rgba(168,190,222,.13); }
 
 .ic { width: 17px; height: 17px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .iconbtn { border: 0; background: transparent; color: var(--muted); width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; cursor: pointer; flex: 0 0 auto; }
@@ -40,6 +40,7 @@
 .ni.rj { padding: 6px 9px; font-size: 13.5px; display: grid; grid-template-columns: 8px minmax(0, 1fr); column-gap: 10px; row-gap: 0; }
 .ni.rj .nl { font: 600 12.5px var(--font-mono); color: var(--ink); }
 .ni.rj .rj-s { grid-column: 2; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ni.rj .rj-st { font-weight: 600; } .rj-st.ok { color: var(--ok); } .rj-st.warn { color: var(--warn); } .rj-st.bad { color: var(--bad); } .rj-st.info { color: var(--info); } .rj-st.mute { color: var(--muted); }
 @media (prefers-reduced-motion: no-preference) { .rlist.anim .ni { animation: fadeUp .25s var(--ease) backwards; } .rlist.anim .ni:nth-child(2) { animation-delay: .03s } .rlist.anim .ni:nth-child(3) { animation-delay: .06s } .rlist.anim .ni:nth-child(4) { animation-delay: .09s } .rlist.anim .ni:nth-child(n+5) { animation-delay: .12s } }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(4px); } }
 /* collapsed: icons only */
@@ -69,7 +70,7 @@
 .fchip .n { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 500; }
 .ftbl-tools { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .ftbl-tools select.mini { width: auto; padding-top: 6px; padding-bottom: 6px; font-size: 13px; background-color: var(--panel); border-radius: 8px; }
-.fsearch { display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 0 9px; color: var(--muted); }
+.fsearch { display: flex; align-items: center; gap: 6px; border: 1px solid var(--field-line); background: var(--panel); border-radius: 8px; padding: 0 9px; color: var(--muted); }
 .fsearch .ic { width: 15px; height: 15px; }
 .fsearch input[type=search] { border: 0; background: transparent; padding: 6px 0; width: 170px; font-size: 13px; }
 .fsearch input:focus-visible { outline: 0; } .fsearch:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
@@ -139,9 +140,9 @@
 .dif.del { background: var(--bad-soft); } .dif.del td, .dif.del td:first-child { color: var(--bad); } .dif.del .dv { text-decoration: line-through; text-decoration-thickness: 1px; }
 .dif.add { background: var(--ok-soft); } .dif.add td { color: var(--ok); font-weight: 600; } .dif.add td::before { }
 .dif.del td:first-child { border-bottom-color: transparent; font-weight: 600; } .dif.del td { border-bottom-color: color-mix(in srgb, var(--bad) 18%, transparent); }
-.dif.off { background: transparent; } .dif.off td, .dif.off td:first-child { color: var(--muted); font-weight: 400; } .dif.off .dv { text-decoration: none; } .dif.add.off { opacity: .45; } .dif.add.off .dv { text-decoration: line-through; }
-.dbox { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid var(--line); background: var(--panel); vertical-align: middle; }
-.dbox.on { background: var(--bad); border-color: var(--bad); color: #fff; } .dbox .ic { width: 13px; height: 13px; stroke-width: 3; }
+/* Unticked rows stay fully readable: the change is still waiting to be checked, not dropped. */
+.dbox { display: inline-grid; place-items: center; width: 22px; height: 22px; padding: 0; border-radius: 5px; border: 1.5px solid var(--field-line); background: var(--panel); vertical-align: middle; cursor: pointer; }
+.dbox.on { background: var(--ok); border-color: var(--ok); color: var(--panel); } .dbox .ic { width: 13px; height: 13px; stroke-width: 3; }
 .dtbl-f { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; font-size: 12.5px; }
 
 .ftbl-card td .prog { display: inline-block; vertical-align: middle; width: 64px; margin: 0 8px 0 0; }

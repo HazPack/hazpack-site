@@ -50,6 +50,8 @@
 
   // Multi-select dropdowns
   var msels = Array.prototype.slice.call(form.querySelectorAll('.msel'));
+  // Tick groups: the dropdowns above plus visible tick lists (Services needed); both send one joined value
+  var groups = Array.prototype.slice.call(form.querySelectorAll('.msel, .chk-group'));
   function decode(s) { return s.replace(/&amp;/g, '&'); }
   function picked(m) {
     return Array.prototype.slice.call(m.querySelectorAll('input[type="checkbox"]'))
@@ -59,6 +61,8 @@
   function refresh(m) {
     var vals = picked(m);
     var text = m.querySelector('.msel-text');
+    m.querySelector('input[type="hidden"]').value = vals.join(', ');
+    if (!text) return;
     if (vals.length === 0) {
       text.textContent = m.getAttribute('data-placeholder');
       text.classList.add('placeholder');
@@ -76,13 +80,8 @@
     m.querySelector('.msel-btn').setAttribute('aria-expanded', open ? 'true' : 'false');
     m.querySelector('.msel-panel').hidden = !open;
   }
-  msels.forEach(function (m) {
+  groups.forEach(function (m) {
     refresh(m);
-    m.querySelector('.msel-btn').addEventListener('click', function () {
-      var willOpen = !m.classList.contains('open');
-      msels.forEach(function (o) { setOpen(o, false); });
-      setOpen(m, willOpen);
-    });
     m.addEventListener('change', function (e) {
       var t = e.target;
       if (t.type !== 'checkbox') return;
@@ -97,11 +96,27 @@
       refresh(m);
       if (picked(m).length && m.classList.contains('invalid')) setFieldError(m, '');
     });
+  });
+  msels.forEach(function (m) {
+    m.querySelector('.msel-btn').addEventListener('click', function () {
+      var willOpen = !m.classList.contains('open');
+      msels.forEach(function (o) { setOpen(o, false); });
+      setOpen(m, willOpen);
+    });
     m.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && m.classList.contains('open')) {
         setOpen(m, false);
         m.querySelector('.msel-btn').focus();
       }
+    });
+    // Close when keyboard focus moves on to another field, so the panel never covers what is being typed.
+    // A click inside the panel (its padding, the scrollbar) can blur without moving focus elsewhere; the document click handler covers real outside clicks.
+    var pressing = false;
+    m.addEventListener('pointerdown', function () { pressing = true; });
+    document.addEventListener('pointerup', function () { pressing = false; });
+    m.addEventListener('focusout', function (e) {
+      if (pressing || !m.classList.contains('open')) return;
+      if (!e.relatedTarget || !m.contains(e.relatedTarget)) setOpen(m, false);
     });
   });
   document.addEventListener('click', function (e) {
@@ -117,7 +132,7 @@
 
   // Inline message under a field (brief #5)
   function setFieldError(field, msg) {
-    var ctl = field.querySelector('.msel-btn, input, select, textarea');
+    var ctl = field.tagName === 'FIELDSET' ? field : field.querySelector('.msel-btn, input, select, textarea');
     var id = (ctl.id || field.id) + '-err';
     var err = document.getElementById(id);
     field.classList.toggle('invalid', !!msg);
@@ -173,7 +188,7 @@
     problems.forEach(function (pr) {
       var li = document.createElement('li');
       var a = document.createElement('a');
-      var ctl = pr.field.querySelector('.msel-btn, input, select, textarea');
+      var ctl = pr.field.querySelector('.msel-btn, input:not([type="hidden"]), select, textarea');
       a.href = '#' + ctl.id;
       a.textContent = pr.text;
       a.addEventListener('click', function (e) { e.preventDefault(); ctl.focus(); });
@@ -267,7 +282,7 @@
         if (hd) hd.value = 'No';
       });
       applyPreset();
-      msels.forEach(refresh);
+      groups.forEach(refresh);
       setStatus('', '');
       done.hidden = true;
       fields.hidden = false;
@@ -281,9 +296,7 @@
     done.focus({ preventScroll: true });
   }
 
-  // Optional shipment details: open on larger screens, closed until tapped on phones (brief 2, #15)
-  var more = document.getElementById('more-details');
-  if (more && window.matchMedia('(min-width: 761px)').matches) more.open = true;
+  // Optional shipment details stay closed until opened, on every screen size (critique 2026-11-30)
 
   // Yes/No checkboxes: send "Yes" or "No" in the email instead of nothing when unchecked
   Array.prototype.forEach.call(form.querySelectorAll('input[data-yn]'), function (cb) {
@@ -295,7 +308,7 @@
 
   form.addEventListener('input', function (e) {
     var f = e.target.closest('.field');
-    if (f && !f.classList.contains('msel') && f.classList.contains('invalid') && e.target.value.trim()) setFieldError(f, '');
+    if (f && !f.classList.contains('msel') && !f.classList.contains('chk-group') && f.classList.contains('invalid') && e.target.value.trim()) setFieldError(f, '');
   });
 
   // Links like /quote?service=inspection open the form with that service ticked,
@@ -305,12 +318,12 @@
     classification: { value: 'DG classification', lead: ticked('DG classification') },
     documentation: { value: 'Documentation & DGD', lead: ticked('Documentation & DGD') },
     packaging: { value: 'Packaging & labeling', lead: ticked('Packaging & labeling') },
-    inspection: { value: 'DG inspections', title: 'Request an Inspection', lead: 'Tell us what needs inspecting and where. ' + ticked('DG inspections'), button: 'Send inspection request', subject: 'New inspection request from HazPackCompliance.com' },
+    inspection: { value: 'DG inspections', title: 'Request an inspection', lead: 'Tell us what needs inspecting and where. ' + ticked('DG inspections'), button: 'Send inspection request', subject: 'New inspection request from HazPackCompliance.com' },
     emergency: { value: 'DG emergency support', title: 'Urgent DG help', lead: 'For anything needed today, call +1 (310) 425-3712, Mon–Fri, 9am–5pm Pacific. Outside these hours, send the form and we will reply the next business day.', subject: 'Urgent: new DG emergency request from HazPackCompliance.com' },
     consulting: { value: 'DG consulting', lead: ticked('DG consulting') },
     temperature: { value: 'Temperature control', lead: ticked('Temperature control') },
     'dry-ice': { value: 'Dry ice services', lead: ticked('Dry ice services') },
-    question: { value: 'Not sure yet', question: true, title: 'Contact Us', lead: 'Questions are welcome. Ask anything about your shipment, call or email us. There is no obligation and no job is booked.', button: 'Send question', subject: 'New question from HazPackCompliance.com' }
+    question: { value: 'Not sure yet', question: true, title: 'Contact us', lead: 'Questions are welcome. Ask anything about your shipment, call or email us. There is no obligation and no job is booked.', button: 'Send question', subject: 'New question from HazPackCompliance.com' }
   };
   var isContact = location.pathname.replace(/\/$/, '') === '/contact';
   var preset = PRESETS[isContact ? 'question' : new URLSearchParams(location.search).get('service')];
@@ -323,7 +336,16 @@
     applyPreset();
     var t = document.getElementById('quote-title'), l = document.getElementById('quote-lead');
     if (preset.title && t) { t.textContent = preset.title; document.title = preset.title + ' | HazPack Compliance Solutions'; }
-    if (preset.lead && l) l.textContent = preset.lead;
+    if (preset.lead && l) {
+      l.textContent = preset.lead;
+      // Make the phone number in the intro tappable (urgent requests come from phones)
+      var num = '+1 (310) 425-3712', at = preset.lead.indexOf(num);
+      if (at > -1) {
+        l.textContent = preset.lead.slice(0, at);
+        l.appendChild(link('tel:+13104253712', num));
+        l.appendChild(document.createTextNode(preset.lead.slice(at + num.length)));
+      }
+    }
     if (preset.button) btn.textContent = preset.button;
     if (preset.subject) form.querySelector('[name="subject"]').value = preset.subject;
     if (preset.question) {
@@ -393,7 +415,7 @@
         mag.classList.toggle('on', cur >= 1 && cur <= magPos.length);
       }
       bar.style.width = (cur / total * 100) + '%';
-      count.textContent = cur === 0 ? 'Click a step to begin' : 'Step ' + cur + ' of ' + total;
+      count.textContent = cur === 0 ? 'Choose a step to begin' : 'Step ' + cur + ' of ' + total;
       now.innerHTML = '';
       var b = document.createElement('b');
       var s = document.createElement('span');
