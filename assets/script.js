@@ -515,3 +515,17 @@
   tools.hidden = false;
   apply();
 })();
+
+// Spotlight on cards: a soft orange glow follows the mouse. Mouse/trackpad only; phones are unchanged.
+// Adapted from React Bits SpotlightCard (github.com/DavidHDev/react-bits).
+(function () {
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  document.querySelectorAll('main .card').forEach(function (c) {
+    c.classList.add('spot');
+    c.addEventListener('pointermove', function (e) {
+      var r = c.getBoundingClientRect();
+      c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+  });
+})();
