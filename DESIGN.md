@@ -8,7 +8,7 @@ colors:
   orange-dark: "#d9650f"
   orange-ink: "#b5530a"
   orange-soft: "#fdeede"
-  on-orange: "#ffffff"
+  on-orange: "#0f2139"
   on-navy: "#ffffff"
   on-navy-muted: "#c9d4e6"
   hero-lead: "#d6dfeb"

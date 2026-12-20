@@ -191,6 +191,15 @@
         ],
         "createdAt": "2026-12-01T07:52:00.083Z",
         "reason": "False positive: full-bleed section backgrounds; content is inset by the .wrap container (min 20px gutter)"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "quote.html"
+        ],
+        "createdAt": "2026-12-20T01:10:55.709Z",
+        "reason": "Claude verified in browser 2026-12-19: .wrap supplies 20px side inset; #more-details has only top/bottom hairlines inside the form's 34px padding"
       }
     ]
   }
