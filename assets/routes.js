@@ -70,10 +70,45 @@
     })(performance.now());
     return g;
   }
+  /* Departures-board tiles: UN number and route flip letter by letter, like an airport board.
+     Adapted from React Bits SplitFlapText (github.com/DavidHDev/react-bits). */
+  var txt = line.querySelector('.hm-txt'), boards = line.querySelectorAll('.sf');
+  var CH = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', FD = 55;
+  function tile() {
+    var t = document.createElement('span'); t.className = 'sf-t';
+    t.innerHTML = '<span class="sf-h top"><i> </i></span><span class="sf-h bot"><i> </i></span>';
+    t._c = ' '; return t;
+  }
+  function flip(t, c) {
+    var old = t._c; if (old === c) return; t._c = c;
+    var top = t.querySelector('.top:not(.flip-top) i'), bot = t.querySelector('.bot:not(.flip-bot) i');
+    clearTimeout(t._k); Array.prototype.forEach.call(t.querySelectorAll('.flip-top,.flip-bot'), function (x) { x.remove(); });
+    if (reduce) { top.textContent = bot.textContent = c; return; }
+    var ft = document.createElement('span'); ft.className = 'sf-h top flip-top'; ft.innerHTML = '<i></i>'; ft.firstChild.textContent = old;
+    var fb = document.createElement('span'); fb.className = 'sf-h bot flip-bot'; fb.innerHTML = '<i></i>'; fb.firstChild.textContent = c;
+    top.textContent = c; t.appendChild(ft); t.appendChild(fb);
+    t._k = setTimeout(function () { bot.textContent = c; ft.remove(); fb.remove(); }, FD * 2);
+  }
+  function board(elm, text, hiFrom) {
+    var n = +elm.dataset.len; text = text.toUpperCase().slice(0, n); while (text.length < n) text += ' ';
+    if (!elm.children.length) for (var k = 0; k < n; k++) elm.appendChild(tile());
+    Array.prototype.forEach.call(elm.children, function (t, i) {
+      t.classList.toggle('hi', hiFrom != null && i >= hiFrom);
+      clearTimeout(t._s);
+      if (reduce) { flip(t, text[i]); return; }
+      var spins = text[i] === ' ' ? 0 : 2 + Math.floor(Math.random() * 4);
+      t._s = setTimeout(function tick() {
+        if (spins-- > 0) { flip(t, CH[Math.floor(Math.random() * CH.length)]); t._s = setTimeout(tick, FD * 2 + 10); }
+        else flip(t, text[i]);
+      }, i * 45);
+    });
+  }
   function caption(t) {
     var b = AP[t[0]];
-    line.innerHTML = '<b>' + t[1] + '</b><span>' + t[2] + ' · ' + t[3] + ' · LAX → ' + b.city + '</span>';
-    line.classList.remove('in'); void line.offsetWidth; line.classList.add('in');
+    board(boards[0], t[2], 2); board(boards[1], 'LAX→' + b.code);
+    txt.innerHTML = '<b></b><span></span>';
+    txt.firstChild.textContent = t[1]; txt.lastChild.textContent = t[3] + ' · Los Angeles to ' + b.city;
+    txt.classList.remove('in'); void txt.offsetWidth; txt.classList.add('in');
   }
   function stepsTo(n) { stepEls.forEach(function (li, i) { li.classList.toggle('on', i < n); }); }
 
